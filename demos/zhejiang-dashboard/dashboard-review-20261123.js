@@ -24,7 +24,7 @@
       cards.parentElement.querySelector('h2').textContent = '控制情况';
       const total = populationData().managed;
       cards.classList.add('control-achievement');
-      cards.innerHTML = [30,20,10].map((pct,i)=>`<div class="achievement-row"><span>${i+1}项达标</span><i><b style="width:${pct}%;--fill:${['#00b8ed','#087df2','#075ac5'][i]}"></b></i><strong>${(total*pct/100).toFixed(1)}<small>万人</small></strong><em>${pct.toFixed(1)}%</em></div>`).join('') + '<p class="achievement-note">血压、糖化、血脂；占专档患者比例</p>';
+      cards.innerHTML = [30,20,10].map((pct,i)=>`<div class="achievement-row"><span>${i+1}项达标</span><i><b style="width:${pct}%;--fill:${['#00b8ed','#087df2','#075ac5'][i]}"></b></i><strong>${(total*pct/100).toFixed(1)}<small>万人</small></strong><em>${pct.toFixed(1)}%</em></div>`).join('') + '<p class="achievement-note">专档患者中血压、糖化、血脂达标情况。</p>';
     }
   };
   const previousDetail = showMetricDetail;
@@ -39,7 +39,7 @@
   };
   const previousShow = HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal = function () {
-    if (this.querySelector('header h2 b')?.textContent.trim() === '专档患者数') {
+    if (!this.classList.contains('filing-real-dialog') && this.querySelector('header h2 b')?.textContent.trim() === '专档患者数') {
       const p = populationData(), total = Math.max(.0001, p.diagnosed);
       const section = document.createElement('section'); section.className = 'filing-dialog-summary';
       section.innerHTML = `<h3>建档纳管情况</h3><div class="filing-dialog-cards"><div><span>专档人数（去重）</span><strong>${p.managed.toFixed(1)}<small>万人</small></strong></div><div><span>专档建档率</span><strong>${(p.managed/total*100).toFixed(1)}<small>%</small></strong></div></div><div class="filing-dialog-rows">${[['高血压',p.managedHigh,'万份'],['糖尿病',p.managedDiabetes,'万份'],['慢阻肺',p.managedCopd,'万份'],['未建专档',Math.max(0,p.diagnosed-p.managed),'万人']].map(([name,n,unit])=>`<div><span>${name}</span><strong>${Number(n||0).toFixed(1)}<small>${unit}</small></strong></div>`).join('')}</div>`;
@@ -47,7 +47,7 @@
     }
     return previousShow.call(this);
   };
-  render();
+  if (!window.dashboardBootstrapping) render();
 })();
 
 // 清理界面中的数据性质提示，保留指标口径与业务说明。

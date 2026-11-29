@@ -3299,6 +3299,8 @@ dialog.metric-detail-dialog:modal{width:720px;height:auto;overflow:hidden;displa
 .metric-detail-dialog:modal .metric-detail-section-title{margin:10px 0}
 .metric-detail-dialog:modal .metric-detail-table{flex:0 1 auto;min-height:0;max-height:440px;overflow:auto}
 .metric-detail-dialog:modal .metric-detail-row{height:38px;min-height:38px}
+.clinic-source-detail:modal .clinic-town-row{height:auto;min-height:38px;padding-top:7px;padding-bottom:7px}
+.clinic-source-detail .clinic-town-institutions{overflow-wrap:anywhere;line-height:1.5}
 .metric-detail-dialog:modal .metric-detail-footer{margin-top:12px;padding-top:10px}
 dialog.home-summary-dialog:modal{width:720px;height:auto;overflow:auto}
 dialog.clinic-gallery-dialog:modal{width:960px;height:min(600px,var(--dialog-max-height,calc(100dvh - 32px)))}
@@ -3718,3 +3720,15 @@ dialog:is(.metric-detail-dialog,.home-summary-dialog,.clinic-gallery-dialog,.tow
 .dashboard-board,.dashboard-board button,.dashboard-board select,.dashboard-board input,.dashboard-board svg text,dialog:is(.metric-detail-dialog,.home-summary-dialog,.clinic-gallery-dialog,.town-clinic-dialog){font-family:DashboardNumbers,DashboardChinese,sans-serif!important}
 .dashboard-board :is(h1,h2,h3),dialog:is(.metric-detail-dialog,.home-summary-dialog,.clinic-gallery-dialog,.town-clinic-dialog) :is(h1,h2,h3){font-family:DashboardNumbers,DashboardPangMen,DashboardChinese,sans-serif!important;font-weight:normal}
 .dashboard-board :is(strong,b,em),.dashboard-board svg text,.dashboard-board .dashboard-unit{font-family:DashboardNumbers,DashboardChinese,sans-serif!important}
+.clinic-real-dialog{width:min(1450px,96vw);max-width:96vw}
+.clinic-real-dialog .clinic-real-summary{color:#b6d8f5;line-height:1.6;margin-bottom:12px}
+.clinic-real-dialog .clinic-metric-table{max-height:55vh;overflow:auto}
+.clinic-real-dialog table{min-width:850px}
+.clinic-real-dialog tr[data-real-row]{cursor:pointer}
+.clinic-real-dialog tr[data-real-row]:hover{background:#174466}
+.clinic-real-dialog th,.clinic-real-dialog td{white-space:nowrap}
+.clinic-real-data [data-real-detail]{cursor:pointer}
+.clinic-missing-regions{position:absolute;right:12px;bottom:5px;border:0;background:transparent;color:#a7c6de;font-size:12px;cursor:pointer}
+dialog.clinic-real-simple:modal{width:720px;height:auto}
+.clinic-real-no-trend{display:grid;place-items:center;color:#9db8d0;font-size:16px}
+.metric-detail-row .metric-value-track[hidden]{visibility:hidden;display:block}

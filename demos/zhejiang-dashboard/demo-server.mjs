@@ -28,7 +28,7 @@ http.createServer(async(req,res)=>{
     return;
   }
   if(req.method!=='GET'){res.writeHead(405).end();return}
-  const name=decodeURIComponent(url.pathname==='/'?'/demo.html':url.pathname).slice(1);
+  const name=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname).slice(1);
   const filePath=path.resolve(root,name);
   if(!name||name.includes('\\')||!filePath.startsWith(root+path.sep)){res.writeHead(404).end();return}
   try{const file=await readFile(filePath);res.writeHead(200,{'Content-Type':types[path.extname(name)]||'application/octet-stream','Cache-Control':'no-store'}).end(file)}

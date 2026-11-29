@@ -38,7 +38,7 @@
 .achievement-row span { color:#b2cee4; white-space:nowrap; font-size:14px; }
 .achievement-row strong,.achievement-row em { color:#fff; font-size:14px; font-style:normal; white-space:nowrap; }
 .achievement-row small { color:#91adc5; font-size:11px; }
-.achievement-note { margin:0; color:#8cabc4; font-size:11px; }
+.achievement-note { margin:0; color:#8cabc4; font-size:14px; }
 /* 与原大屏条形图及一体化门诊服务环图统一尺寸。 */
 .dashboard-board.situation-board .prevention-visual { justify-content:space-between; gap:10px; }
 .dashboard-board.situation-board .prevention-ring { width:min(48%, 210px); background:conic-gradient(#168eff 0 33.6%,#244563 33.6% 100%); }

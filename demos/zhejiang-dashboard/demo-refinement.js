@@ -293,7 +293,7 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('#dashboardBoard #periodSeg [data-period-mode]');
   if(!button)return;
   state.periodMode=button.dataset.periodMode;
-  render();
+  if (!window.dashboardBootstrapping) render();
 });
 const boardChartTooltip=document.createElement('div');
 boardChartTooltip.className='board-chart-tooltip';
@@ -372,12 +372,7 @@ function normalizeBoardTips(){
 }
 new MutationObserver(normalizeBoardTips).observe(document.querySelector('#view'),{childList:true,subtree:true});
 queueMicrotask(normalizeBoardTips);
-render();
-
-
-
-
-
+if (!window.dashboardBootstrapping) render();
 // Dashboard perspectives share the same scoped data and geographic map.
 const dashboardBeforePerspectives=dashboard;
 const dashboardViews={situation:'慢病态势',construction:'一体化门诊',outcomes:'干预成效'};
@@ -661,8 +656,7 @@ function enhancePagers(){
   });
 }
 render=function(){renderBeforeAssistant();document.querySelectorAll('#view .ai-panel').forEach(panel=>panel.remove());const page=document.querySelector('.population-page');if(page){const grid=page.querySelector('.population-grid'),visit=page.querySelector('.visit-panel');if(grid&&visit){grid.appendChild(visit);grid.classList.add('population-details-grid')}}enhancePagers();if(assistantState.open)refreshAssistant()};
-render();
-
+if (!window.dashboardBootstrapping) render();
 // A selection opens the next column; no lower-level list is preselected.
 $('orgTrigger').onclick=()=>{let open=$('orgPicker').classList.toggle('open');$('orgTrigger').setAttribute('aria-expanded',String(open));if(open){let node=currentNode(),level=state.city.split(':')[0];orgBrowseProvince=true;orgBrowseCity=level==='city'?node?.name:node?.cityName||null;orgBrowseCounty=level==='county'?node?.name:node?.county||null;orgBrowseConsortium=level==='consortium'?node?.name:node?.consortiumName||null;renderOrgPicker();positionOrgPanel()}};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--demo-top-height',`${document.querySelector('.top').offsetHeight}px`)).observe(document.querySelector('.top'));
@@ -760,8 +754,7 @@ checkReport=function(){
   checkReportBeforeEvidence();const item=state.submissions.length>previousCount?state.submissions.find(x=>x.name===name):null;if(item)Object.assign(item,inputs,{files:Object.fromEntries(Object.entries(files).map(([key,values])=>[key,values.map(file=>({name:file.name,type:file.type,url:URL.createObjectURL(file)}))])),checks});
 };
 assistant.querySelector('.assistant-result-head')?.remove();
-render();
-
+if (!window.dashboardBootstrapping) render();
 function populationFindings(){
   const units=comparisonUnits(),p=populationData(),province=populationDataFor(cities),provinceCoverage=province.managed/province.diagnosed*100,localCoverage=p.managed/p.diagnosed*100;
   const name=x=>fullName(x),cover=x=>popCoverage(x),risk=x=>{let d=populationFor(x);return d.managedHigh*.25+d.managedDiabetes*.31},load=x=>risk(x)/Math.max(1,x.active),provinceLoad=counties.reduce((n,x)=>n+risk(x),0)/Math.max(1,sum(cities,'active'));
@@ -827,8 +820,7 @@ populationFindings=function(){
   return {items,units,baseline:baselines[0]};
 };
 state.periodMode='year';
-render();
-
+if (!window.dashboardBootstrapping) render();
 const mascotFaces=['mascot-head.svg','mascot-expression-1.svg','mascot-expression-2.svg','mascot-expression-3.svg'];
 let mascotFace=0,launcherMoved=false;
 const mascotImage=assistantLauncher.querySelector('img');
@@ -844,8 +836,7 @@ assistantLauncher.addEventListener('mouseleave',()=>setMascotFace(0));
 assistantLauncher.addEventListener('contextmenu',event=>{event.preventDefault();setMascotFace(mascotFace+1)});
 const renderWithMascot=render;
 render=function(){renderWithMascot();updateMascotWarning()};
-render();
-
+if (!window.dashboardBootstrapping) render();
 function demoTeamRows(clinic){
   const p=populationFor(clinic),risk=riskProfileFor(clinic),teamDiagnosed=[.38,.34,.28],teamManaged=[.35,.37,.28];
   return teamDiagnosed.flatMap((share,i)=>{
@@ -875,8 +866,7 @@ tierDrawer=function(tier){
   const detail=$('drawerBody').querySelector('.detail');
   if(detail)detail.innerHTML=`<p>${esc(regionLabel())} · 基本保障：场地、设备、人员和诊前诊中诊后基本流程；强化功能：在基本保障上增加检查协同、风险分层及专科支持；鼓励探索：开展多病共管、异常闭环和示教创新。三类清单按建设难度递进，具体认定以省级审核为准。</p>`;
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 const previousAssistantItemsFinal=assistantItems;
 assistantItems=function(){if(state.page==='clinic')return constructionFindings();if(state.page==='service')return processFindings();return previousAssistantItemsFinal()};
 const previousServicePage=service;
@@ -1217,7 +1207,7 @@ bindMapControls=function(){
     document.querySelectorAll('.situation-board [data-map-metric]').forEach(item=>{item.classList.toggle('active',item===button);item.setAttribute('aria-pressed',String(item===button))});
     $('mapMetricLabel').textContent={diagnosed:'确诊去重人数',comorbidity:'两病同患占比',flow:'模拟就诊轨迹'}[state.mapMetric];
     document.querySelector('.situation-board .map-scale span:last-child').textContent=state.mapMetric==='flow'?'基层 → 等级医院':'低 → 高';
-    render();
+    if (!window.dashboardBootstrapping) render();
   });
   document.querySelectorAll('[data-situation-disease]').forEach(button=>button.onclick=()=>{state.situationDisease=button.dataset.situationDisease;render()});
   document.querySelectorAll('[data-situation-population-disease]').forEach(button=>button.onclick=()=>{state.situationPopulationDisease=button.dataset.situationPopulationDisease;render()});
@@ -1587,7 +1577,7 @@ document.addEventListener('click',event=>{
   state.city='all';
   state.mapScope=button.dataset.mapScope;
   mapZoom=1;
-  render();
+  if (!window.dashboardBootstrapping) render();
 },true);
 const situationTrendBeforePeriod=situationTrend;
 situationTrend=function(p){
@@ -2317,6 +2307,15 @@ renderProvinceMap=function(){
   if(state.page!=='dashboard'||state.mapScope!=='town'){renderProvinceMapBeforeTownships();return}
   const element=$('zhejiangMap'),county=currentNode();
   if(!element)return;
+  if (!window.townshipCuratedReady) {
+    const target=state.mapView==='3d'?$('zhejiangMap3D'):element;
+    target.textContent='正在加载乡镇边界…';
+    if (!window.townshipCuratedLoading) {
+      const files=['yuhang-townships-data.js','hangzhou-wenzhou-townships.js?v=20261114-townships','hangzhou-townships-current.js?v=20261122'];
+      window.townshipCuratedLoading=Promise.all(files.map(src=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script)}))).then(()=>{window.townshipCuratedReady=true;window.townshipCuratedLoading=null;if(state.page==='dashboard'&&state.mapScope==='town')renderProvinceMap()}).catch(error=>{window.townshipCuratedLoading=null;console.error('乡镇边界加载失败',error);target.textContent='乡镇边界加载失败，请重试'});
+    }
+    return;
+  }
   const target=state.mapView==='3d'?$('zhejiangMap3D'):element;
   const yuhang=county?.cityName==='杭州市'&&county?.name==='余杭区'&&window.YUHANG_TOWNSHIPS?.features;
   const supplied=county&&(window.HANGZHOU_TOWNSHIPS_CURRENT?.[`${county.cityName}|${county.name}`]||window.HANGZHOU_WENZHOU_TOWNSHIPS?.[`${county.cityName}|${county.name}`]);
@@ -2515,7 +2514,7 @@ document.addEventListener('click',event=>{
   const defaults={home:'highRisk',situation:'highRisk',construction:'construction',outcomes:'outcomeBpTarget'},view=state.dashboardView||'home';
   if(state.activeMapLink===key){state.activeMapLink=null;state.mapMetric=defaults[view];state.homeMapLinked=false}
   else{state.activeMapLink=key;state.mapMetric=key==='control'?(state.homeControlMetric||'bloodPressure'):key;state.homeMapLinked=true}
-  render();
+  if (!window.dashboardBootstrapping) render();
 },true);
 const dashboardBeforeLatestCorrections=dashboard;
 dashboard=function(){
@@ -3067,7 +3066,7 @@ mapTooltip=function(node){
   const average=dashboardMapBenchmark(),value=mapValue(node);if(!Number.isFinite(average)||!Number.isFinite(value))return html;
   const delta=value-average;return html.replace('</div></div>',`</div><div><span>省平均</span><b>${average.toFixed(2)}%</b></div><div><span>与省平均偏差</span><b>${delta>=0?'+':''}${delta.toFixed(2)} 个百分点</b></div></div>`);
 };
-render();
+if (!window.dashboardBootstrapping) render();
 document.body.classList.remove('dashboard-booting');
 
 const dashboardBeforeReadabilityRevision=dashboard;
@@ -3102,8 +3101,7 @@ render=function(){renderBeforeReadabilityTips();const board=document.querySelect
   board.querySelectorAll('.outcome-region-list>div').forEach(row=>{const name=row.querySelector('span')?.textContent,value=row.querySelector('b')?.textContent,title=row.closest('section')?.querySelector('h2')?.childNodes[0]?.textContent;if(name&&value)row.dataset.boardTip=`${name}｜${title}与省级参考值偏差 ${value} 个百分点`});
   board.querySelectorAll('.funnel-shape').forEach(shape=>{const name=shape.closest('.home-disease-group')?.querySelector('h2')?.textContent,value=shape.textContent.replace(/\s+/g,' ').trim();if(name&&value)shape.dataset.boardTip=`${name}｜${value}`});
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Final chart presentation for the dashboard views.
 const dashboardBeforeChartPresentation=dashboard;
 dashboard=function(){
@@ -3132,7 +3130,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
+if (!window.dashboardBootstrapping) render();
 const outcomeMapValueBeforeReview=mapValue;
 const outcomeProvinceValueBeforeReview=provinceMetricValue;
 const outcomeMapReviewKeys=['outcomeBpTarget','outcomeGlucoseTarget','outcomeHba1cTarget','outcomeLipidTarget'];
@@ -3155,13 +3153,7 @@ mapValue=function(node){
   return Math.max(0,Math.min(100,outcomeMapReviewBases[metric]+outcomeMapReviewOffsets[metric][index]+local));
 };
 provinceMetricValue=function(){const i=outcomeMapReviewKeys.indexOf(state.mapMetric);return state.dashboardView==='outcomes'&&i>=0?outcomeMapReviewBases[i]:outcomeProvinceValueBeforeReview()};
-render();
-
-
-
-
-
-
+if (!window.dashboardBootstrapping) render();
 document.addEventListener('click',event=>{
   if(!event.target.closest?.('[data-open-clinic-photos]'))return;
   const node=currentNode(),level=scopeLevel();
@@ -3188,9 +3180,7 @@ document.addEventListener('click',event=>{
   dialog.addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;if(target.hasAttribute('data-gallery-close'))dialog.close();else if(target.hasAttribute('data-gallery-page')){page+=Number(target.dataset.galleryPage);selected=page*pageSize;photoIndex=0;draw()}else if(target.hasAttribute('data-gallery-item')){selected=Number(target.dataset.galleryItem);photoIndex=0;draw()}else if(target.hasAttribute('data-gallery-photo')){photoIndex=Number(target.dataset.galleryPhoto);draw()}else if(target.hasAttribute('data-gallery-step')){const photos=clinicImages(filtered[selected]);photoIndex=(photoIndex+Number(target.dataset.galleryStep)+photos.length)%photos.length;draw()}});
   draw();dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 });
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 function openClinicSummary(){
   const values=[['一体化门诊覆盖率',node=>constructionValue(node,'construction')],['医防融合入径率',node=>dashboardRate(node,'entry')],['路径节点执行率',node=>constructionValue(node,'monitoring')]];
   const dialog=document.createElement('dialog');dialog.className='home-summary-dialog';
@@ -3238,8 +3228,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const renderMapBeforeSemanticColors=renderProvinceMap;
 renderProvinceMap=function(){
   renderMapBeforeSemanticColors();
@@ -3252,8 +3241,7 @@ renderProvinceMap=function(){
     provinceChart.setOption({visualMap:{outOfRange:{color:'#758393'}},series:[{itemStyle:{areaColor:'#758393'}}]});
   }
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Reflow the clinic trend horizontally without stretching its labels.
 const clinicTrendSelector='.construction-board .board-stack:last-child .construction-panel:first-child svg.construction-line';
 const clinicTrendOriginals=new WeakMap();
@@ -3321,8 +3309,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Keep the two coverage legends and the clinic comparison in sync.
 const dashboardBeforeClinicDetailUpdate=dashboard;
 dashboard=function(){
@@ -3361,8 +3348,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeScopeLegend=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeScopeLegend();
@@ -3380,9 +3366,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeNovemberDetails=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeNovemberDetails();
@@ -3410,8 +3394,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Final dashboard refinements shared by all four views.
 const dashboardBeforeNovemberScopeUpdate=dashboard;
 dashboard=function(){
@@ -3452,8 +3435,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Keep scope tags and the risk charts consistent across dashboard views.
 const dashboardBeforeRiskChartUpdate=dashboard;
 dashboard=function(){
@@ -3480,9 +3462,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 let savedOutcomeMapHTML='';
 const dashboardBeforeDecemberLayout=dashboard;
 dashboard=function(){
@@ -3513,7 +3493,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
+if (!window.dashboardBootstrapping) render();
 setInterval(()=>{const el=document.querySelector('.situation-summary');if(!el)return;const items=JSON.parse(el.dataset.items||'[]');if(!items.length)return;const i=(Number(el.dataset.index||0)+1)%items.length;el.dataset.index=i;el.querySelector('span').textContent=items[i]},5000);
 
 const dashboardBeforeNovemberFeedback=dashboard;
@@ -3544,7 +3524,7 @@ dashboard=function(){
       panel.querySelector('h2 small')?.remove();
       svg.querySelector('line[stroke="#f5a52f"]')?.remove();
       const key=state.clinicScatterMetric||'bloodPressure',points=clinicScatterPoints(key);
-      const mx=constructionValue(null,'entry'),my=clinicScatterValue(null,key);
+      const mx=(window.CLINIC_SCATTER_BASE?.('entry') ?? constructionValue(null,'entry')),my=(window.CLINIC_SCATTER_BASE?.(key) ?? clinicScatterValue(null,key));
       const groups=[['高入径-低成效','#f4a64c',p=>p.x>=mx&&p.y<my],['低入径-高成效','#75bff2',p=>p.x<mx&&p.y>=my],['高入径-高成效','#4dcbbb',p=>p.x>=mx&&p.y>=my],['低入径-低成效','#91a9c1',p=>p.x<mx&&p.y<my]];
       svg.querySelectorAll('g[data-board-tip]').forEach((g,i)=>{const p=points[i],circle=g.querySelector('circle'),label=g.querySelector('text');if(!p)return;circle?.setAttribute('fill',groups.find(group=>group[2](p))[1]);if(label){label.textContent=p.name.replace(/(?:街道|镇)社区卫生服务中心$/,'').replace(/市$/,'');label.setAttribute('y',Number(circle.getAttribute('cy'))-13)}});
       details.className='clinic-quadrant-legend';
@@ -3562,8 +3542,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Keep metric scope labels next to the corresponding construction headings.
 const dashboardBeforeClinicScopeTags=dashboard;
 dashboard=function(){
@@ -3581,8 +3560,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Only show regional values that come from the same metric as the selected total.
 showMetricDetail=function(el){
   const panel=el.closest('.board-panel,.board-kpi');
@@ -3731,9 +3709,7 @@ showHomeSummary=function(){
   const dialog=document.createElement('dialog');dialog.className='home-summary-dialog';dialog.innerHTML=`<header><h2>浙江省 · 概览总结</h2><button type="button" data-summary-close aria-label="关闭">×</button></header><div class="home-summary-body">${section('共病负担','comorbidity',true)}${section('一体化门诊覆盖率','construction',false)}<section><h3>控制率</h3>${controls.map(([label,key])=>chart(label,key)).join('')}</section></div>`;
   document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target.closest('[data-summary-close]'))dialog.close()});dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 };
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 // Apply one province-relative color scale to both map renderers.
 if(originalHomeMapMount) window.ZhejiangMap3D.mount=function(host,geo,values,options){
   if(state.page!=='dashboard')return originalHomeMapMount(host,geo,values,options);
@@ -3769,8 +3745,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Apply the same detail and comparison conventions across dashboard views.
 const dashboardBeforeDetailReview=dashboard;
 dashboard=function(){
@@ -3793,8 +3768,7 @@ HTMLDialogElement.prototype.showModal=function(){
   }
   return showModalBeforeDetailReview.call(this);
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Apply the latest dashboard annotations after the existing view-specific renderers.
 const dashboardBeforeLatestAnnotations=dashboard;
 dashboard=function(){
@@ -3819,8 +3793,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeTypographyReview=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeTypographyReview();
@@ -3836,8 +3809,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeOutcomeGrouping=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeOutcomeGrouping();
@@ -3858,8 +3830,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeOutcomeAnnotationUpdate=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeOutcomeAnnotationUpdate();
@@ -3877,8 +3848,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeMatrixReview=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeMatrixReview();
@@ -3895,8 +3865,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const tooltipBeforeFirstLineComparison=mapTooltip;
 mapTooltip=function(node){
   const html=tooltipBeforeFirstLineComparison(node);
@@ -3923,7 +3892,7 @@ function dashboardHeatColor(value,average,extent){
 const mountBeforeUnifiedHeat=window.ZhejiangMap3D?.mount;
 if(mountBeforeUnifiedHeat)window.ZhejiangMap3D.mount=function(host,geo,values,options){
   if(state.page!=='dashboard')return originalHomeMapMount(host,geo,values,options);
-  const average=dashboardMapBenchmark(),extent=Math.max(.01,...values.map(x=>Math.abs(x.value-average)).filter(Number.isFinite));
+  const average=dashboardMapBenchmark(),extent=Math.max(.01,...values.filter(x=>Number.isFinite(x.value)).map(x=>Math.abs(x.value-average)));
   if(!Number.isFinite(average))return originalHomeMapMount(host,geo,values,options);
   return originalHomeMapMount(host,geo,values.map(x=>({...x,color:dashboardHeatColor(x.value,average,extent)})),options);
 };
@@ -3933,7 +3902,7 @@ renderProvinceMap=function(){
   if(state.page!=='dashboard'||state.mapView!=='2d'||!provinceChart)return;
   const series=provinceChart.getOption().series?.[0],values=series?.data;if(!values?.length)return;
   const average=dashboardMapBenchmark();if(!Number.isFinite(average))return;
-  const extent=Math.max(.01,...values.map(x=>Math.abs(x.value-average)).filter(Number.isFinite));
+  const extent=Math.max(.01,...values.filter(x=>Number.isFinite(x.value)).map(x=>Math.abs(x.value-average)));
   const colors=((state.dashboardView==='construction'||state.dashboardView==='outcomes')?[[170,220,248],[119,195,239],[70,163,222],[28,119,191],[8,69,137]]:dashboardHeatStops).map(stop=>'#'+stop.map(v=>v.toString(16).padStart(2,'0')).join(''));
   provinceChart.setOption({visualMap:{show:false,min:average-extent,max:average+extent,inRange:{color:mapHigherIsWorse()?colors:colors.slice().reverse()}},series:[{data:values.map(x=>({...x,itemStyle:{...(x.itemStyle||{}),areaColor:dashboardHeatColor(x.value,average,extent)}}))}]});
 };
@@ -3952,8 +3921,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeTooltipFormatting=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeTooltipFormatting();
@@ -3977,8 +3945,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 document.addEventListener('pointermove',event=>{
   const point=event.target.closest?.('.clinic-scatter g[data-board-tip]');if(!point||!boardChartTooltip.classList.contains('visible'))return;
   const color=point.querySelector('circle')?.getAttribute('fill')||'#72cbed';boardChartTooltip.style.setProperty('--scatter-point-color',color);boardChartTooltip.classList.add('scatter-point-tooltip');
@@ -4000,8 +3967,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeFinalPhotoLink=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeFinalPhotoLink();
@@ -4012,8 +3978,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Use reported values where available and reproducible demonstration values elsewhere.
 function metricDetailLabel(el){
   if(el.dataset.detailLabel)return el.dataset.detailLabel;
@@ -4134,8 +4099,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforePrecisionAndHover=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforePrecisionAndHover();
@@ -4185,8 +4149,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 function clinicScatterUnits(){
   const node=currentNode();
   if(!node)return cities;
@@ -4214,7 +4177,7 @@ function clinicScatterPoints(key){
 document.addEventListener('click',event=>{
   const button=event.target.closest?.('[data-clinic-quadrant]');
   if(!button)return;
-  const key=state.clinicScatterMetric||'bloodPressure',points=clinicScatterPoints(key),mx=constructionValue(null,'entry'),my=clinicScatterValue(null,key);
+  const key=state.clinicScatterMetric||'bloodPressure',points=clinicScatterPoints(key),mx=(window.CLINIC_SCATTER_BASE?.('entry') ?? constructionValue(null,'entry')),my=(window.CLINIC_SCATTER_BASE?.(key) ?? clinicScatterValue(null,key));
   const groups=[['高入径-低成效',p=>p.x>=mx&&p.y<my],['低入径-高成效',p=>p.x<mx&&p.y>=my],['高入径-高成效',p=>p.x>=mx&&p.y>=my],['低入径-低成效',p=>p.x<mx&&p.y<my]];
   const group=groups[Number(button.dataset.clinicQuadrant)];if(!group)return;
   const items=points.filter(group[1]).sort((a,b)=>b.x-a.x),metric=({bloodPressure:'血压',bloodGlucose:'血糖',hba1cTarget:'糖化血红蛋白',bloodLipids:'血脂'})[key]||'血压';
@@ -4376,7 +4339,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
+if (!window.dashboardBootstrapping) render();
 const dashboardAfterDetailReview=dashboard;
 dashboard=function(){const root=document.createElement('div');root.innerHTML=dashboardAfterDetailReview();const board=root.querySelector('#dashboardBoard');if(!board)return root.innerHTML;
   board.querySelectorAll('.home-target-item').forEach(row=>{const value=row.querySelector('.home-target-actual'),name=row.querySelector('.home-target-label span')?.textContent.trim();if(value&&name){value.classList.add('metric-detail-trigger');value.dataset.detailLabel=`${name}控制率`;value.setAttribute('role','button');value.setAttribute('tabindex','0')}});
@@ -4384,8 +4347,7 @@ dashboard=function(){const root=document.createElement('div');root.innerHTML=das
   board.querySelectorAll('.risk-composition-row').forEach(row=>{const name=row.querySelector('span')?.textContent.trim(),value=row.querySelector('strong');if(value&&['高风险','中风险','低风险'].includes(name))value.dataset.detailLabel=`${name}患者数`});
   return root.innerHTML};
 pages.dashboard=dashboard;
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Keep the risk ranking scoped to the area selected on the map.
 function riskRankingChildren(node){
   if(!node)return cities;
@@ -4416,7 +4378,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
+if (!window.dashboardBootstrapping) render();
 document.addEventListener('click',event=>{
   const target=event.target.closest?.('.risk-region-detail');if(!target)return;
   const name=target.closest('.risk-ranking-row')?.dataset.riskRegion,node=riskRankingChildren(currentNode()).find(item=>item.name===name);if(!node)return;
@@ -4461,8 +4423,7 @@ dashboard=function(){
 };
 pages.dashboard=dashboard;
 document.addEventListener('click',event=>{const button=event.target.closest?.('[data-outcome-toggle]');if(!button)return;const key=button.dataset.outcomeToggle;outcomeModes[key]=outcomeModes[key]==='control'?'detection':'control';render()});
-render();
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeScatterQuadrants=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeScatterQuadrants();
@@ -4484,9 +4445,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 const outcomeMetricChoice={overall:0,high:0,trend:0};
 const dashboardBeforeOutcomeRankingTabs=dashboard;
 dashboard=function(){
@@ -4541,8 +4500,7 @@ dashboard=function(){
 };
 pages.dashboard=dashboard;
 document.addEventListener('click',event=>{const button=event.target.closest?.('[data-outcome-metric]');if(!button)return;outcomeMetricChoice[button.dataset.outcomeMetric]=Number(button.dataset.metricIndex);render()});
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Apply the November 17 dashboard review.
 let outcomeHighOnly=false;
 let outcomeRankingHigh=false;
@@ -4651,7 +4609,7 @@ document.addEventListener('click',event=>{
   const index=outcomeMapReviewKeys.indexOf(state.mapMetric),label=['血压','血糖','糖化血红蛋白','血脂'][index]||'血压',average=provinceMetricValue(),rows=cities.map(city=>({name:city.name,value:mapValue(city)})).filter(row=>Number.isFinite(row.value)).sort((a,b)=>b.value-a.value),above=rows.filter(row=>row.value>average),below=rows.filter(row=>row.value<average);
   const dialog=document.createElement('dialog');dialog.className='home-summary-dialog';dialog.innerHTML=`<header><h2>浙江省 · 管理成效总结</h2><button type="button" data-summary-close aria-label="关闭">×</button></header><div class="home-summary-body"><section><h3>${outcomeHighOnly?'高风险人群':''}${label}控制率<span class="summary-average">省均值：${average.toFixed(2)}%</span></h3><p class="summary-action">高于省均值 ${above.length} 个地市，低于省均值 ${below.length} 个地市。</p><details><summary>查看具体明细</summary><div class="summary-table-wrap"><table class="summary-detail-table"><thead><tr><th>区域名称</th><th>控制率</th><th>与省均值偏差</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${esc(row.name)}</td><td>${row.value.toFixed(2)}%</td><td>${row.value>=average?'+':''}${(row.value-average).toFixed(2)} 个百分点</td></tr>`).join('')}</tbody></table></div></details></section></div>`;(document.fullscreenElement||document.body).append(dialog);dialog.addEventListener('click',e=>{if(e.target.closest('[data-summary-close]'))dialog.close()});dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 });
-render();
+if (!window.dashboardBootstrapping) render();
 document.addEventListener('click',event=>{
   const point=event.target.closest?.('.clinic-scatter svg g[data-board-tip]');
   if(!point||!['all','city'].includes(state.city==='all'?'all':state.city.split(':')[0]))return;
@@ -4667,9 +4625,7 @@ dashboard=function(){
   return root.innerHTML;
 };
 pages.dashboard=dashboard;
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 const dashboardBeforeComorbidityRing=dashboard;
 dashboard=function(){
   const root=document.createElement('div');root.innerHTML=dashboardBeforeComorbidityRing();
@@ -4690,8 +4646,7 @@ dashboard=function(){
 };
 pages.dashboard=dashboard;
 state.dashboardView='situation';
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 慢病态势首页：沿用现有地图和区域交互，按参考图重新组织展示区。
 const renderBeforeSituationReference=render;
 render=function(){
@@ -4717,9 +4672,7 @@ render=function(){
   requestAnimationFrame(()=>{fitDashboard();provinceChart?.resize()});
 };
 state.mapMetric='highRisk';
-render();
-
-
+if (!window.dashboardBootstrapping) render();
 // 会议标注：一体化门诊以地图和指标区并列展示。
 const renderBeforeClinicMeetingLayout=render;
 render=function(){
@@ -4737,8 +4690,7 @@ render=function(){
   board.append(wrap);wrap.querySelector('.clinic-meeting-map').append(map);wrap.querySelector('.clinic-meeting-scatter').append(scatter);
   requestAnimationFrame(()=>{fitDashboard();provinceChart?.resize()});
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 干预成效：将地图和四项趋势、风险迁移、未检测情况重新编排。
 const renderBeforeOutcomeMeetingLayout=render;
 render=function(){
@@ -4762,8 +4714,7 @@ render=function(){
   board.append(area);area.querySelector('.outcome-meeting-map').append(map);area.querySelector('.outcome-meeting-migration').append(sankey);
   requestAnimationFrame(()=>{fitDashboard();provinceChart?.resize()});
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 一体化门诊参考样式：保留当前数据与标题，只调整模块内容。
 const renderBeforeClinicReferenceStyle=render;
 render=function(){
@@ -4779,10 +4730,9 @@ render=function(){
   content.querySelector('.clinic-meeting-service .clinic-meeting-chart').innerHTML=`<div class="clinic-service-reference"><div class="clinic-orb"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="14" r="6"/><path d="M12 39v-4c0-7 5-11 12-11s12 4 12 11v4H12ZM9 16a5 5 0 0 0 0 10M39 16a5 5 0 0 1 0 10M4 37v-2c0-4 2-7 6-8M44 37v-2c0-4-2-7-6-8"/></svg></div><strong>${share.toFixed(2)}%</strong><p>一体化门诊服务人数 ÷ 基层就诊人数</p><small>${integrated.toFixed(1)} 万人 ÷ ${primary.toFixed(1)} 万人</small></div>`;
   content.querySelectorAll('.clinic-meeting-metric').forEach((el,i)=>{const icon=el.querySelector('svg').outerHTML,value=el.querySelector('strong').textContent.replace('%',''),title=el.querySelector('span').textContent;const digits=[...value].map(ch=>ch==='.'?'<i class="metric-decimal">.</i>':`<i class="metric-digit">${ch}</i>`).join('');el.innerHTML=`<div class="clinic-orb clinic-metric-orb">${icon}</div><div class="clinic-metric-main"><span>${title}</span><strong class="clinic-metric-number">${digits}<small>%</small></strong></div>`});
   const legend=content.querySelector('.clinic-quadrant-legend');
-  if(legend){const key=state.clinicScatterMetric||'bloodPressure',points=clinicScatterPoints(key),mx=constructionValue(null,'entry'),my=clinicScatterValue(null,key);const tests=[p=>p.x>=mx&&p.y<my,p=>p.x<mx&&p.y>=my,p=>p.x>=mx&&p.y>=my,p=>p.x<mx&&p.y<my];legend.querySelectorAll('button').forEach((button,i)=>{const members=points.filter(tests[i]);button.innerHTML=`<span>${['高入径-低成效','低入径-高成效','高入径-高成效','低入径-低成效'][i]}</span><b><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2z"/></svg></i> ${members.length}<small> ${clinicScatterUnitLabel()}</small></b><em>${members.length?members.map(p=>esc(p.name)).join('、'):'暂无'}</em>`});}
+  if(legend){const key=state.clinicScatterMetric||'bloodPressure',points=clinicScatterPoints(key),mx=(window.CLINIC_SCATTER_BASE?.('entry') ?? constructionValue(null,'entry')),my=(window.CLINIC_SCATTER_BASE?.(key) ?? clinicScatterValue(null,key));const tests=[p=>p.x>=mx&&p.y<my,p=>p.x<mx&&p.y>=my,p=>p.x>=mx&&p.y>=my,p=>p.x<mx&&p.y<my];legend.querySelectorAll('button').forEach((button,i)=>{const members=points.filter(tests[i]);button.innerHTML=`<span>${['高入径-低成效','低入径-高成效','高入径-高成效','低入径-低成效'][i]}</span><b><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2z"/></svg></i> ${members.length}<small> ${clinicScatterUnitLabel()}</small></b><em>${members.length?members.map(p=>esc(p.name)).join('、'):'暂无'}</em>`});}
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 统一图标和图表样式，保留现有指标与交互。
 const renderBeforeFinalClinicPolish=render;
 render=function(){
@@ -4806,8 +4756,7 @@ render=function(){
     sankey.querySelectorAll('.outcome-flow').forEach((path,i)=>path.setAttribute('fill',['#d14866','#148cdb','#00becb'][Math.floor(i/3)]));
   }
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 会议标注：统一图表内容和悬浮信息。
 const renderBeforeLatestChartLayout = render;
 render = function () {
@@ -4878,8 +4827,7 @@ render = function () {
     requestAnimationFrame(draw);
   });
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 将参考图的坐标轴、四象限标签和散点作为一个整体绘制。
 const renderBeforeReferenceScatter = render;
 render = function () {
@@ -4907,7 +4855,7 @@ render = function () {
   svg.setAttribute('aria-label','各区域入径率与控制率散点图');
   old.replaceWith(svg);
   const key = state.clinicScatterMetric || 'bloodPressure', points = clinicScatterPoints(key);
-  const mx = constructionValue(null,'entry'), my = clinicScatterValue(null,key);
+  const mx = window.CLINIC_SCATTER_BASE?.('entry') ?? constructionValue(null,'entry'), my = window.CLINIC_SCATTER_BASE?.(key) ?? clinicScatterValue(null,key);
   const draw = () => {
     if (!svg.isConnected) return;
     const w=svg.clientWidth, h=svg.clientHeight;
@@ -4931,14 +4879,13 @@ render = function () {
       <text x="${x(my)}" y="${h-2}" text-anchor="middle" class="reference-scatter-axis">控制率 <tspan class="scatter-average">省均 ${my.toFixed(1)}%</tspan></text>
       <text x="${left-29}" y="${y(mx)-19}" text-anchor="middle" dominant-baseline="central" class="reference-scatter-axis"><tspan x="${left-29}" dy="0">入</tspan><tspan x="${left-29}" dy="19">径</tspan><tspan x="${left-29}" dy="19">率</tspan><tspan x="${left-29}" dy="20" class="scatter-average">省均</tspan><tspan x="${left-29}" dy="18" class="scatter-average">${mx.toFixed(1)}%</tspan></text>
       <g class="scatter-tag scatter-tag-good"><rect x="${right-42}" y="${top+6}" width="34" height="26" rx="4" fill="#00d6c9"/><text x="${right-25}" y="${top+24}" text-anchor="middle" fill="#003c3b" font-size="16">高</text></g><g class="scatter-tag scatter-tag-low"><rect x="${left+8}" y="${bottom-32}" width="34" height="26" rx="4" fill="#ff7b72"/><text x="${left+25}" y="${bottom-14}" text-anchor="middle" fill="#4c1714" font-size="16">低</text></g>
-      ${points.map(p=>{const px=x(p.y),py=y(p.x),rightSide=px>right-85,above=py>top+45, rows=JSON.stringify([p.name,['入径率',`${p.x.toFixed(2)}%`],['控制率',`${p.y.toFixed(2)}%`]]).replace(/&/g,'&amp;').replace(/"/g,'&quot;');return `<g tabindex="0" data-board-tip="${esc(p.name)}" data-tip-rows="${rows}"><circle cx="${px}" cy="${py}" r="8" fill="#d9ffff" stroke="#168fff" stroke-width="4"/><text x="${px+(rightSide?-13:13)}" y="${py+(above?-10:20)}" text-anchor="${rightSide?'end':'start'}" class="reference-scatter-city">${esc(clinicScatterUnitLabel()==='乡镇街道' ? p.name.replace(/(?:街道|镇)$/,'').slice(0,2) : p.name.replace(/市$/,''))}</text></g>`}).join('')}`;
+      ${points.map(p=>{const px=x(p.y),py=y(p.x),rightSide=px>right-85,above=py>top+45, rows=JSON.stringify([p.name,['入径率',`${p.x.toFixed(2)}%`],['控制率',`${p.y.toFixed(2)}%`]]).replace(/&/g,'&amp;').replace(/"/g,'&quot;');return `<g tabindex="0" data-real-point="${esc(p.name)}" data-board-tip="${esc(p.name)}" data-tip-rows="${rows}"><circle cx="${px}" cy="${py}" r="8" fill="#d9ffff" stroke="#168fff" stroke-width="4"/><text x="${px+(rightSide?-13:13)}" y="${py+(above?-10:20)}" text-anchor="${rightSide?'end':'start'}" class="reference-scatter-city">${esc(clinicScatterUnitLabel()==='乡镇街道' ? p.name.replace(/(?:街道|镇)$/,'').slice(0,2) : p.name.replace(/市$/,''))}</text></g>`}).join('')}`;
   };
   const observer = new ResizeObserver((entries,obs)=>{if(!svg.isConnected){obs.disconnect();return}draw()});
   observer.observe(svg);
   requestAnimationFrame(draw);
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // Apply the final chart layout after the dashboard's existing render passes.
 const renderBeforeUserChartEdits20261119 = render;
 render = function () {
@@ -4964,8 +4911,7 @@ render = function () {
     undetected.innerHTML=`<div class="undetected-content"><div class="undetected-ring" style="--missing-rate:${missingRate}%" aria-label="未检测占比 ${missingRate}%"><div class="undetected-center"><strong>${missingRate.toFixed(2)}<small>%</small></strong><span>未检测占比</span></div></div><div class="undetected-legend"><p><span>未检测人数</span><b>${missing !== null ? `${missing}<small>万人</small>` : '--'}</b></p><p><span>全口径患者数</span><b>${totalText}</b></p></div></div>`;
   }
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 将重新生成的指标数字连接到既有区域明细弹窗。
 const renderBeforeDetailRestoration20261120 = render;
 render = function () {
@@ -4987,8 +4933,7 @@ render = function () {
   board.querySelectorAll('.clinic-meeting-metric').forEach(card => bind(card.querySelector('strong'), card.querySelector('.clinic-metric-main > span, :scope > span')?.textContent.trim()));
   board.querySelectorAll('.clinic-chart-total').forEach(row => bind(row.querySelector('strong'), row.querySelector('span')?.textContent.trim()));
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 会议标注：干预占比、管控迁移和图表悬浮说明。
 const renderBeforeInterventionReview20261120=render;
 render=function(){
@@ -5004,8 +4949,7 @@ render=function(){
   if(sankey){const heading=sankey.querySelector('h2');if(heading)heading.textContent='管理优先级变化';sankey.querySelectorAll('[data-board-tip]').forEach(el=>{el.dataset.boardTip=el.dataset.boardTip.replaceAll('高风险','需干预').replaceAll('中风险','防范').replaceAll('低风险','维持')});const svg=sankey.querySelector('svg');if(svg)svg.setAttribute('aria-label','管理优先级变化桑基图');sankey.querySelectorAll('.outcome-migration-summary > div').forEach(el=>{for(const n of el.childNodes)if(n.nodeType===Node.TEXT_NODE)n.nodeValue=n.nodeValue.replace('风险下降','分级下降').replace('风险上升','分级上升')})}
   const ring=board.querySelector('.outcome-meeting-undetected .undetected-ring');if(ring){const total=`总未检测率 ${ring.querySelector('strong')?.textContent.trim()}`,legend=board.querySelector('.undetected-legend')?.innerText.trim().replace(/\n+/g,'；');ring.dataset.boardTip=`四项指标未检测占比；${total}；${legend}`;ring.tabIndex=0}
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 管理优先级分层：环图和图例同步轮换。
 let priorityRingIndex = 0;
 function updatePriorityRing(index) {
@@ -5079,7 +5023,7 @@ showMetricDetail = function (el) {
   function draw(){
     const scroll=dialog.querySelector('.disease-detail-body')?.scrollTop||0;
     const sorted=[...regions].sort((a,b)=>{const x=get(a,sortKey),y=get(b,sortKey),diff=sortKey==='name'?x.localeCompare(y,'zh-CN'):x-y;return descending?-diff:diff});
-    dialog.innerHTML=`<header><h2><b>优先级分层人数</b><span>详情</span></h2><button type="button" data-close aria-label="关闭">×</button></header><div class="disease-detail-body"><h3>管理优先级构成</h3><div class="priority-composition"><div class="priority-stack" role="img" aria-label="${labels.map((n,i)=>`${n} ${overall.managed?(overall.values[i]/overall.managed*100).toFixed(1):'0.0'}%`).join('，')}">${overall.values.map((v,i)=>`<span style="width:${overall.managed?v/overall.managed*100:0}%;background:${colors[i]}">${overall.managed?(v/overall.managed*100).toFixed(1):'0.0'}%</span>`).join('')}</div><div class="priority-composition-rows">${overall.values.map((v,i)=>`<div><strong>${v.toFixed(1)}<small> 万人</small></strong><span>${labels[i]}</span><i><b style="width:${overall.managed?v/overall.managed*100:0}%;background:${colors[i]}"></b></i></div>`).join('')}</div></div><div class="priority-matrices">${matrix('优先级 × 病种',['高血压','糖尿病','慢阻肺'],[[.74,.74,.74,.74],[.23,.23,.23,.23],[.11,.11,.11,.11]])}${matrix('优先级 × 共病',['3病叠加','2病共患','仅单病'],[[.161,.041,.046,.08],[.324,.216,.215,.27],[.515,.743,.739,.65]])}</div><h3>各区域优先级分层人数</h3><div class="disease-region-table priority-region-table"><table><thead><tr>${columns.map(([key,title])=>`<th><button type="button" data-sort="${key}">${title} <span aria-label="${sortKey===key?(descending?'降序':'升序'):'排序'}">${sortKey===key?(descending?'▼':'▲'):'↕'}</span></button></th>`).join('')}</tr></thead><tbody>${sorted.map(row=>`<tr><td>${esc(row.name)}</td><td>${row.total.toFixed(1)}</td>${row.values.map((v,i)=>`<td>${v.toFixed(1)} <span class="priority-cell-rate">（${row.rates[i].toFixed(2)}%）</span></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="disease-demo-note">演示数据，人数单位：万人。占比以专档人数为分母；优先级分层人数为需干预、需防范和需维持人数之和。病种可重复计数，交叉构成数据为模拟值。</p></div>`;
+    dialog.innerHTML=`<header><h2><b>优先级分层人数</b><span>详情</span></h2><button type="button" data-close aria-label="关闭">×</button></header><div class="disease-detail-body"><h3>管理优先级构成</h3><div class="priority-composition"><div class="priority-stack" role="img" aria-label="${labels.map((n,i)=>`${n} ${overall.managed?(overall.values[i]/overall.managed*100).toFixed(1):'0.0'}%`).join('，')}">${overall.values.map((v,i)=>`<span style="width:${overall.managed?v/overall.managed*100:0}%;background:${colors[i]}">${overall.managed?(v/overall.managed*100).toFixed(1):'0.0'}%</span>`).join('')}</div><div class="priority-composition-rows">${overall.values.map((v,i)=>`<div><strong>${v.toFixed(1)}<small> 万人</small></strong><span>${labels[i]}</span><i><b style="width:${overall.managed?v/overall.managed*100:0}%;background:${colors[i]}"></b></i></div>`).join('')}</div></div><div class="priority-matrices">${matrix('优先级 × 病种',['高血压','糖尿病','慢阻肺'],[populationData().managedHigh,populationData().managedDiabetes,populationData().managedCopd].map(n=>Array(4).fill(overall.managed?n/overall.managed:0)))}${matrix('优先级 × 共病',['3病叠加','2病共患','仅单病'],[[.161,.041,.046,.08],[.324,.216,.215,.27],[.515,.743,.739,.65]])}</div><h3>各区域优先级分层人数</h3><div class="disease-region-table priority-region-table"><table><thead><tr>${columns.map(([key,title])=>`<th><button type="button" data-sort="${key}">${title} <span aria-label="${sortKey===key?(descending?'降序':'升序'):'排序'}">${sortKey===key?(descending?'▼':'▲'):'↕'}</span></button></th>`).join('')}</tr></thead><tbody>${sorted.map(row=>`<tr><td>${esc(row.name)}</td><td>${row.total.toFixed(1)}</td>${row.values.map((v,i)=>`<td>${v.toFixed(1)} <span class="priority-cell-rate">（${row.rates[i].toFixed(2)}%）</span></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="disease-demo-note">演示数据，人数单位：万人。占比以专档人数为分母；优先级分层人数为需干预、需防范和需维持人数之和。病种可重复计数，交叉构成数据为模拟值。</p></div>`;
     dialog.querySelector('.disease-detail-body').scrollTop=scroll;
     dialog.querySelector('[data-close]').onclick=()=>dialog.close();
     dialog.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{const key=button.dataset.sort;descending=key===sortKey?!descending:true;sortKey=key;draw()});
@@ -5148,7 +5092,7 @@ render = function(){
   const total=panel.querySelector('.clinic-chart-total'),center=panel.querySelector('.clinic-service-ring > div');
   if(total && center){center.innerHTML=`<strong class="metric-detail-trigger" data-detail-label="一体化门诊服务占比" role="button" tabindex="0" aria-label="一体化门诊服务占比，查看区域明细">${total.querySelector('strong')?.innerHTML || ''}</strong>`;total.remove()}
 };
-render();
+if (!window.dashboardBootstrapping) render();
 const showMetricDetailBeforeClinicMetrics=showMetricDetail;
 showMetricDetail=function(el){
   const card=el.closest('.clinic-meeting-metric');
@@ -5197,7 +5141,7 @@ render=function(){
   if(total){const value=total.textContent.trim().replace('%','');total.innerHTML=[...value].map(c=>`<i class="${c==='.'?'metric-decimal':'metric-digit'}">${c}</i>`).join('')+'<small>%</small>'}
   updateCoverageRing(coverageRingIndex);
 };
-render();
+if (!window.dashboardBootstrapping) render();
 setInterval(()=>updateCoverageRing(coverageRingIndex+1),3500);
 
 // 血压控制率区域偏差及下钻。
@@ -5294,8 +5238,7 @@ render=function(){
   const svg=document.querySelector('.outcome-new-sankey svg');
   if(svg){const colors=['#ff7b72','#ffb547','#5a8dff'];svg.querySelectorAll('.outcome-risk-node').forEach((n,i)=>{n.setAttribute('fill',colors[i%3]);n.setAttribute('stroke',colors[i%3])});svg.querySelectorAll('.outcome-flow').forEach((n,i)=>{n.setAttribute('fill',colors[Number(n.dataset.source)]);n.style.fill=colors[Number(n.dataset.source)];n.setAttribute('stroke','none');n.style.opacity='.36'})}
 };
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 弹窗中移除数据演示性质提示，保留统计口径等说明。
 (function(){
   function cleanDialogText(root){
@@ -5356,9 +5299,9 @@ render=function(){
   const content=board.querySelector('.undetected-content');if(content){const ring=content.querySelector('.undetected-ring'),total=populationData().diagnosed,missing=Number.isFinite(total)?(total*.18).toFixed(1)+'万人':'--';if(ring)delete ring.dataset.boardTip;content.dataset.boardTip='未检测情况';content.dataset.tipRows=JSON.stringify(['未检测情况',['未检测占比','18.0%'],['待检测人群',missing],['全口径患者',Number.isFinite(total)?total.toFixed(1)+'万人':'--']]);}
   const legend=board.querySelector('.undetected-legend');if(legend){const rows=legend.querySelectorAll('p');if(rows[0]){const b=rows[0].querySelector('b');rows[0].innerHTML='';rows[0].append(b);rows[0].insertAdjacentHTML('beforeend','<span>待检测人群</span>')}if(rows[1]){const b=rows[1].querySelector('b');rows[1].innerHTML='<span>患者底数：</span>';rows[1].append(b)}}
 };
-render();
+if (!window.dashboardBootstrapping) render();
 // 仅格式化可见文字，不改变计算用数值或图形属性。
-(function(){let pending=false;function format(){pending=false;document.querySelectorAll('.clinic-metric-number, .clinic-chart-total strong').forEach(el=>{if(!el.querySelector('.metric-digit'))return;const value=parseFloat(el.textContent);if(!Number.isFinite(value)||!/^\d+\.\d{2,}/.test(el.textContent.trim()))return;el.innerHTML=[...value.toFixed(1)].map(c=>`<i class="${c==='.'?'metric-decimal':'metric-digit'}">${c}</i>`).join('')+'<small>%</small>'});document.querySelectorAll('#dashboardBoard, dialog, .board-tooltip, .map-tooltip').forEach(root=>{const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement?.closest('script,style,textarea,input'))continue;const value=node.nodeValue.replace(/(?<![\d.])(\d+\.\d{2,})(?![\d.])/g,m=>Number(m).toFixed(1));if(value!==node.nodeValue)node.nodeValue=value}})}new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(format)}}).observe(document.body,{childList:true,subtree:true,characterData:true});format()})();
+(function(){let pending=false;function format(){pending=false;document.querySelectorAll('.clinic-metric-number, .clinic-chart-total strong').forEach(el=>{if(!el.querySelector('.metric-digit'))return;const value=parseFloat(el.textContent);if(!Number.isFinite(value)||!/^\d+\.\d{2,}/.test(el.textContent.trim()))return;el.innerHTML=[...value.toFixed(1)].map(c=>`<i class="${c==='.'?'metric-decimal':'metric-digit'}">${c}</i>`).join('')+'<small>%</small>'});document.querySelectorAll('#dashboardBoard, dialog, .board-tooltip, .map-tooltip').forEach(root=>{const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement?.closest('script,style,textarea,input,.clinic-real-data,.clinic-real-dialog'))continue;const value=node.nodeValue.replace(/(?<![\d.])(\d+\.\d{2,})(?![\d.])/g,m=>Number(m).toFixed(1));if(value!==node.nodeValue)node.nodeValue=value}})}new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(format)}}).observe(document.body,{childList:true,subtree:true,characterData:true});format()})();
 
 // 管理优先级迁移明细与图中的迁移矩阵使用相同计算口径。
 function migrationFlows(node){
@@ -5397,8 +5340,7 @@ render=function(){
   summary.innerHTML=values.map((v,i)=>`<button type="button" class="migration-card migration-card-${i}" data-migration-mode="${['down','up','same'][i]}"><b>${v.toFixed(1)}<small>万人</small></b><span>${labels[i]}</span></button>`).join('');
 };
 document.addEventListener('click',event=>{const button=event.target.closest('[data-migration-mode]');if(button)showMigrationDetail(button.dataset.migrationMode)});
-render();
-
+if (!window.dashboardBootstrapping) render();
 // 区域列表按市、区县、乡镇逐级浏览；乡镇数据按区县演示值均分。
 (function(){
  const original=HTMLDialogElement.prototype.showModal;
@@ -5413,14 +5355,14 @@ render();
     const ranking=kind==='intervention'?dialog.querySelector('.intervention-ranking'):null,rankNav=ranking?document.createElement('nav'):null;if(rankNav){rankNav.className='region-detail-breadcrumb';ranking.before(rankNav)}
     const values=node=>{const base=node.detailTown?node.parent:node,weight=node.detailTown?detailTownWeight(node):1,p=populationFor(base);
      if(kind==='disease'){const diagnosed=Number(p.diagnosed)||0,managed=Number(p.managed)||0;return [diagnosed*weight,managed*weight,diagnosed?managed/diagnosed*100:0]}
-     if(kind==='priority'){const managed=Number(p.managed)||0,r=homeRisk(base),v=[r.high,r.middle,r.low].map(x=>Number(x)||0);v.push(Math.max(0,managed-v.reduce((a,b)=>a+b,0)));return [v.slice(0,3).reduce((a,b)=>a+b,0)*weight,...v.flatMap(x=>[x*weight,managed?x/managed*100:0])]}
+     if(kind==='priority'){const managed=node.detailTown?(window.filingTownCount?.(node)??0)/10000:Number(p.managed)||0,r=homeRisk(base),baseManaged=Number(p.managed)||0,scale=baseManaged?managed/baseManaged:0,v=[r.high,r.middle,r.low].map(x=>(Number(x)||0)*scale);v.push(Math.max(0,managed-v.reduce((a,b)=>a+b,0)));return [v.slice(0,3).reduce((a,b)=>a+b,0),...v.flatMap(x=>[x,managed?x/managed*100:0])]}
      if(kind==='intervention'){const managed=Number(p.managed)||0,count=Number(homeRisk(base).high)||0;return [count*weight,managed?count/managed*100:0]}
      const parts=diseaseCombinations(p),v=[parts.filter(x=>x.bits===7).reduce((a,x)=>a+x.value,0),parts.filter(x=>[3,5,6].includes(x.bits)).reduce((a,x)=>a+x.value,0),...[1,2,4].map(bit=>parts.filter(x=>x.bits===bit).reduce((a,x)=>a+x.value,0))],total=v.reduce((a,b)=>a+b,0);return [total*weight,...v.flatMap(x=>[x*weight,total?x/total*100:0])];
     };
     const titles=kind==='disease'?['区域','重点慢病患者数（万人）','专档人数（万人）','专档建档率']:kind==='priority'?['区域','优先级分层人数（万人）',...['需干预','需防范','需维持','无法分级'].flatMap(x=>[x+'人数（万人）',x+'占比'])]:kind==='intervention'?['区域','需干预患者数（万人）','需干预患者占比']:['区域','重点慢病人数（万人）',...['3病叠加','2病共患','仅高血压','仅糖尿病','仅慢阻肺'].flatMap(x=>[x+'人数（万人）',x+'占比'])];
     function draw(){const level=path.at(-1);nav.innerHTML=path.length>1?path.map((v,i)=>i<path.length-1?`<button type="button" data-region-back="${i}">${esc(v.name)}</button><span> / </span>`:`<span>${esc(v.name)}</span>`).join(''):'';if(rankNav){rankNav.innerHTML=nav.innerHTML;const avg=level.items.reduce((sum,n)=>sum+values(n)[1],0)/Math.max(1,level.items.length),extent=Math.max(1,...level.items.map(n=>Math.abs(values(n)[1]-avg)));ranking.innerHTML='<div class="intervention-rank-head"><span>区域</span><span>← 低于均值　｜　高于均值 →</span><span>占比</span><span>偏差</span></div>'+level.items.map((n,i)=>({n,i,v:values(n)[1]})).sort((a,b)=>b.v-a.v).map(({n,i,v})=>{const diff=v-avg,has=detailChildren(n).length;return `<div class="intervention-rank-row ${has?'detail-drill-row':''}" ${has?`data-region-row="${i}" role="button" tabindex="0"`:''}><span>${esc(n.name)}${has?' ›':''}</span><div class="deviation-track"><i style="${diff>=0?'left:50%':'right:50%'};width:${Math.abs(diff)/extent*50}%;background:${diff>=0?'#ff9950':'#48d4c5'}"></i></div><span>${v.toFixed(1)}%</span><strong>${diff>=0?'+':''}${diff.toFixed(1)}</strong></div>`}).join('')+`<div class="intervention-average">均值 ${avg.toFixed(1)}%</div>`}table.tHead.innerHTML='<tr>'+titles.map((t,i)=>`<th><button type="button" data-sort="${i}">${t} <span>↕</span></button></th>`).join('')+'</tr>';table.tBodies[0].innerHTML=level.items.map((n,i)=>{const children=detailChildren(n),v=values(n);return `<tr ${children.length?`class="detail-drill-row" role="button" tabindex="0" data-region-row="${i}"`:''}><td>${esc(n.name)}${children.length?' ›':''}</td>${v.map((x,j)=>`<td>${x.toFixed(1)}${(kind==='disease'?j===2:kind==='intervention'?j===1:j>0&&j%2===0)?'%':''}</td>`).join('')}</tr>`}).join('');}
     function activate(t){const back=t.closest('[data-region-back]');if(back){path.splice(Number(back.dataset.regionBack)+1);draw();return}const row=t.closest('[data-region-row]');if(row){const node=path.at(-1).items[Number(row.dataset.regionRow)],items=detailChildren(node);if(items.length){path.push({node,items,name:node.name});draw()}}}
-    dialog.addEventListener('click',e=>{const sort=e.target.closest('[data-sort]');if(!sort||!table.contains(sort))return;e.stopImmediatePropagation();const column=[...sort.closest('tr').children].indexOf(sort.closest('th')),rows=[...table.tBodies[0].rows],descending=sort.dataset.descending!=='true';sort.dataset.descending=String(descending);rows.sort((a,b)=>{const x=a.cells[column]?.textContent.trim()||'',y=b.cells[column]?.textContent.trim()||'',nx=parseFloat(x),ny=parseFloat(y),cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:x.localeCompare(y,'zh-CN');return descending?-cmp:cmp});rows.forEach(row=>table.tBodies[0].append(row))},true);dialog.addEventListener('click',e=>activate(e.target));dialog.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-region-row]')){e.preventDefault();activate(e.target)}});draw();
+    dialog.addEventListener('click',e=>{const sort=e.target.closest('[data-sort]');if(!sort||!table.contains(sort))return;e.stopImmediatePropagation();const column=[...sort.closest('tr').children].indexOf(sort.closest('th')),rows=[...table.tBodies[0].rows],descending=sort.dataset.descending!=='true';sort.dataset.descending=String(descending);rows.sort((a,b)=>{const pendingA=!!a.dataset.coveragePending,pendingB=!!b.dataset.coveragePending;if(pendingA!==pendingB)return pendingA?1:-1;const x=a.cells[column]?.textContent.trim()||'',y=b.cells[column]?.textContent.trim()||'',nx=parseFloat(x),ny=parseFloat(y),cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:x.localeCompare(y,'zh-CN');return descending?-cmp:cmp});rows.forEach(row=>table.tBodies[0].append(row))},true);dialog.addEventListener('click',e=>activate(e.target));dialog.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-region-row]')){e.preventDefault();activate(e.target)}});draw();
    }
   }
   return original.call(dialog);
@@ -5452,5 +5394,187 @@ render();
    });
   }
   return previous.call(dialog);
+ };
+})();
+
+// 公司系统覆盖范围：只影响地图的区域着色和交互，不改变原始演示数据。
+(function(){
+  const covered={
+    '温州':['永嘉','文成','瑞安','瓯海','鹿城','洞头','苍南','龙湾','龙港','泰顺'],
+    '杭州':['余杭','临平','临安'],'湖州':['南浔','吴兴','德清'],'嘉兴':['海宁','秀洲'],
+    '金华':['东阳'],'丽水':['莲都','云和','缙云','松阳','青田','遂昌','景宁'],
+    '衢州':['柯城','开化','衢江','江山'],'绍兴':['越城'],'台州':['椒江'],
+    '舟山':['嵊泗','新城','定海','普陀']
+  };
+  const short=name=>String(name||'').replace(/畲族自治县$/,'').replace(/(自治县|市|区|县)$/,'');
+  const isCovered=(name,feature)=>{
+    const p=feature?.properties||{};
+    const city=short(p['市']||p.cityName||'');
+    const county=short(p['县']||p.countyName||'');
+    if(city&&county)return !!covered[city]?.includes(county);
+    const cityNode=cities.find(x=>x.name===name);
+    if(cityNode)return !!covered[short(cityNode.name)];
+    const countyNode=counties.find(x=>x.name===name);
+    if(countyNode)return !!covered[short(countyNode.cityName)]?.includes(short(countyNode.name));
+    // 街镇名称包含所属市、区县时，继承其区县覆盖状态。
+    const match=counties.find(x=>String(name).startsWith(x.cityName+x.name));
+    if(match)return !!covered[short(match.cityName)]?.includes(short(match.name));
+    return false;
+  };
+  const pending=name=>`<div class="map-tooltip"><strong>${esc(name)}</strong><div><span>数据待接入</span></div></div>`;
+  const mount=window.ZhejiangMap3D?.mount;
+  if(mount)window.ZhejiangMap3D.mount=function(host,geo,values,options){
+    if(state.page!=='dashboard'||state.dashboardView==='construction')return mount(host,geo,values,options);
+    const features=new Map(geo.features.map(f=>[f.properties.name,f]));
+    const coveredName=name=>isCovered(name,features.get(name));
+    const adjusted=values.map(v=>coveredName(v.name)?v:{...v,value:null,color:'#758393'});
+    return mount(host,geo,adjusted,{...options,onHover:name=>coveredName(name)?options.onHover(name):pending(name)});
+  };
+  const renderMap=renderProvinceMap;
+  renderProvinceMap=function(){
+    renderMap();
+    if(state.page!=='dashboard'||state.dashboardView==='construction'||state.mapView!=='2d'||!provinceChart)return;
+    const chart=provinceChart,series=chart.getOption().series?.[0];
+    if(!series||series.type!=='map')return;
+    const features=state.mapScope==='town'?(window.ZHEJIANG_TOWNSHIPS_GEOJSON?.features||[]):[];
+    const featureByName=new Map(features.map(f=>[f.properties.name,f]));
+    const coveredName=name=>isCovered(name,featureByName.get(name));
+    const oldFormatter=chart.getOption().tooltip?.[0]?.formatter;
+    chart.setOption({tooltip:{formatter:p=>coveredName(p.name)?(typeof oldFormatter==='function'?oldFormatter(p):''):pending(p.name)},series:[{data:(series.data||[]).map(v=>coveredName(v.name)?v:{...v,value:null,itemStyle:{...(v.itemStyle||{}),areaColor:'#758393'},emphasis:{itemStyle:{areaColor:'#758393'}}})}]});
+  };
+  if (!window.dashboardBootstrapping) renderProvinceMap();
+})();
+
+// 慢病态势和干预成效弹窗：沿用地图覆盖名单，未接入区域排在有数据区域之后。
+(function(){
+  const coverage={'温州':['永嘉','文成','瑞安','瓯海','鹿城','洞头','苍南','龙湾','龙港','泰顺'],'杭州':['余杭','临平','临安'],'湖州':['南浔','吴兴','德清'],'嘉兴':['海宁','秀洲'],'金华':['东阳'],'丽水':['莲都','云和','缙云','松阳','青田','遂昌','景宁'],'衢州':['柯城','开化','衢江','江山'],'绍兴':['越城'],'台州':['椒江'],'舟山':['嵊泗','新城','定海','普陀']};
+  const short=s=>String(s||'').trim().replace(/畲族自治县$/,'').replace(/(自治县|市|区|县)$/,'');
+  function resolve(text,dialog){
+    const name=String(text||'').replace(/\s*[›▸▾].*$/,'').trim();
+    const city=cities.find(c=>c.name===name||short(c.name)===name);
+    if(city)return {covered:!!coverage[short(city.name)]};
+    const matches=counties.filter(c=>c.name===name||short(c.name)===name);
+    if(matches.length){const context=(dialog.querySelector('nav')?.textContent||'')+' '+(currentNode()?.name||'');const node=matches.find(c=>context.includes(c.cityName)||context.includes(short(c.cityName)))||matches[0];return {covered:!!coverage[short(node.cityName)]?.includes(short(node.name))}}
+    const nav=dialog.querySelector('nav')?.textContent||'';
+    const parent=counties.find(c=>nav.includes(c.name))||(counties.includes(currentNode())?currentNode():null);
+    if(parent)return {covered:!!coverage[short(parent.cityName)]?.includes(short(parent.name))};
+    return null;
+  }
+  function update(dialog){
+    if(!dialog.isConnected)return;
+    const groups=new Set();
+    dialog.querySelectorAll('tbody tr, .metric-detail-table .metric-detail-row:not(.metric-detail-heading), .intervention-ranking .intervention-rank-row, .summary-columns li').forEach(row=>{
+      const parts=row.matches('tr')?[...row.children]:[...row.children];
+      if(parts.length<2)return;
+      const region=resolve(parts[0].textContent,dialog);
+      if(region && !region.covered){
+        row.dataset.coveragePending='true';
+        parts.slice(1).forEach(cell=>{if(cell.textContent.trim()!=='数据待接入'||cell.children.length)cell.textContent='数据待接入'});
+        row.setAttribute('aria-label',`${parts[0].textContent.trim()}，数据待接入`);
+      } else if(!row.dataset.coveragePending && parts.slice(1).some(cell=>/^(?:--|暂无数据|待接入|数据待接入|—)$/.test(cell.textContent.trim())))row.dataset.coveragePending='true';
+      if(row.dataset.coveragePending)groups.add(row.parentElement);
+    });
+    groups.forEach(group=>{
+      const rows=[...group.children].filter(row=>row.matches('tr,.metric-detail-row,.intervention-rank-row,li')&&!row.classList.contains('metric-detail-heading'));
+      const ordered=[...rows.filter(row=>!row.dataset.coveragePending),...rows.filter(row=>row.dataset.coveragePending)];
+      if(rows.some((row,i)=>row!==ordered[i]))ordered.forEach(row=>group.appendChild(row));
+    });
+  }
+  const previous=HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal=function(){
+    const result=previous.call(this);
+    if(state.page==='dashboard' && ['situation','outcomes'].includes(state.dashboardView) && this.matches('.metric-detail-dialog,.home-summary-dialog') && !this.matches('.clinic-real-dialog,.filing-real-dialog')){
+      const dialog=this;let queued=false;
+      const observer=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;update(dialog)})}});
+      observer.observe(dialog,{childList:true,subtree:true});dialog.addEventListener('close',()=>observer.disconnect(),{once:true});update(dialog);
+    }
+    return result;
+  };
+})();
+
+// 一体化门诊地图：使用 2026-11-05 填报快照，按市、区县、乡镇精确匹配。
+(function(){
+ const records=window.CLINIC_MAP_SOURCE||[], built=new Set(['基本保障型','强化功能型','鼓励探索型']);
+ const labels=['基本保障型','强化功能型','鼓励探索型','其他（与基本保障型尚有差距）','无'];
+ const province=records.filter(r=>built.has(r[1])).length/records.length*100;
+ function match(name,feature){
+   const p=feature?.properties||{}, current=currentNode();
+   if(state.mapScope==='town'){
+     const city=p['市']||current?.cityName,county=p['县']||current?.name;
+     let town=p['乡']||String(name).replace(String(city||'')+String(county||''),'');
+     const normalizeCounty=x=>x==='临安市'?'临安区':x;
+     return records.filter(r=>r[2]===city&&normalizeCounty(r[3])===normalizeCounty(county)&&r[4]===town);
+   }
+   const city=cities.find(c=>c.name===name);
+   if(city)return records.filter(r=>r[2]===city.name);
+   const county=counties.find(c=>c.name===name&&(!current||scopeLevel()!=='city'||c.cityName===current.name));
+   return county?records.filter(r=>r[2]===county.cityName&&r[3]===county.name):[];
+ }
+ const value=rows=>rows.length?rows.filter(r=>built.has(r[1])).length/rows.length*100:null;
+ function tip(name,rows){
+   if(!rows.length)return `<div class="map-tooltip"><strong>${esc(name)}</strong><div><span>未匹配到机构数据</span></div><p>2026-11-05 填报快照；行政区名称及边界待核对</p></div>`;
+   const n=rows.filter(r=>built.has(r[1])).length;
+   return `<div class="map-tooltip"><strong>${esc(name)}</strong><div><span>一体化门诊覆盖率</span><b>${(n/rows.length*100).toFixed(1)}%</b></div><div><span>三类建设机构 / 机构总数</span><b>${n} / ${rows.length} 家</b></div>${labels.map(label=>`<div><span>${esc(label)}</span><b>${rows.filter(r=>r[1]===label).length} 家</b></div>`).join('')}${state.mapScope==='town'?`<p>${rows.map(r=>`${esc(r[0])}：${esc(r[1])}`).join('<br>')}</p>`:''}<p>2026-11-05 11:46 填报快照</p></div>`;
+ }
+ const previous=window.ZhejiangMap3D?.mount;
+ if(previous)window.ZhejiangMap3D.mount=function(host,geo,values,options){
+   if(state.page!=='dashboard'||state.dashboardView!=='construction')return previous(host,geo,values,options);
+   const features=new Map(geo.features.map(f=>[f.properties.name,f]));
+   const updated=values.map(v=>({...v,value:value(match(v.name,features.get(v.name)))}));
+   const extent=Math.max(.01,...updated.filter(v=>Number.isFinite(v.value)).map(v=>Math.abs(v.value-province)));
+   const colored=updated.map(v=>({...v,color:dashboardHeatColor(v.value,province,extent)}));
+   return originalHomeMapMount(host,geo,colored,{...options,onHover:name=>tip(name,match(name,features.get(name)))});
+ };
+ const previousRender=renderProvinceMap;
+ renderProvinceMap=function(){
+   previousRender();
+   if(state.page!=='dashboard'||state.dashboardView!=='construction')return;
+   if(state.mapView==='2d'&&provinceChart){
+     const series=provinceChart.getOption().series?.[0];if(!series?.data)return;
+     const current=currentNode();
+     const features=state.mapScope==='town'?((current?.cityName==='杭州市'&&current?.name==='余杭区'&&window.YUHANG_TOWNSHIPS?.features)||window.HANGZHOU_TOWNSHIPS_CURRENT?.[`${current?.cityName}|${current?.name}`]||window.HANGZHOU_WENZHOU_TOWNSHIPS?.[`${current?.cityName}|${current?.name}`]||townshipFeatures||[]):[];
+     const byName=new Map(features.map(f=>[[f.properties['市'],f.properties['县']==='临安市'?'临安区':f.properties['县'],f.properties['乡']].join(''),f]));
+     const updated=series.data.map(v=>({...v,value:value(match(v.name,byName.get(v.name)))}));
+     const extent=Math.max(.01,...updated.filter(v=>Number.isFinite(v.value)).map(v=>Math.abs(v.value-province)));
+     provinceChart.setOption({tooltip:{formatter:p=>tip(p.name,match(p.name,byName.get(p.name)))},series:[{data:updated.map(v=>({...v,itemStyle:{...(v.itemStyle||{}),areaColor:dashboardHeatColor(v.value,province,extent)}}))}]});
+   }
+   const benchmark=document.querySelector('#dashboardBoard .board-map .map-benchmark, #dashboardBoard .board-map .map-average');
+   if(benchmark)benchmark.textContent=`省均值 ${province.toFixed(1)}%`;
+ };
+ if (!window.dashboardBootstrapping) renderProvinceMap();
+})();
+
+// 分类覆盖明细：按省疾控机构清单逐级汇总，保留清单中的实际街镇与机构。
+(function(){
+ const previous=showMetricDetail;
+ const categoryMap={'基本保障':'基本保障型','强化功能':'强化功能型','鼓励探索':'鼓励探索型'};
+ const all=window.CLINIC_MAP_SOURCE||[];
+ function belongs(record,label){return label==='未建设'?(record[1]==='无'||record[1]==='其他（与基本保障型尚有差距）'):record[1]===categoryMap[label]}
+ showMetricDetail=function(el){
+  const row=el.closest('.clinic-meeting-coverage .reference-legend p');
+  const label=row?.querySelector('span')?.textContent.trim();
+  if(!row||!['基本保障','强化功能','鼓励探索','未建设'].includes(label))return previous(el);
+  const node=currentNode(),path=[];
+  if(node?.cityName)path.push(node.cityName,node.name);else if(node&&cities.includes(node))path.push(node.name);
+  const dialog=document.createElement('dialog');dialog.className='metric-detail-dialog clinic-source-detail';document.body.append(dialog);
+  const inPath=r=>path.every((part,i)=>r[i+2]===part);
+  function draw(){
+   const subset=all.filter(inPath),depth=path.length,level=['地市','区县','乡镇街道','机构'][depth]||'机构';
+   const groups=new Map();
+   subset.forEach(r=>{const key=depth<3?r[depth+2]:r[0];if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
+   const entries=[...groups].map(([name,items])=>({name,items,count:items.filter(r=>belongs(r,label)).length})).sort((a,b)=>{const ar=a.count/a.items.length,br=b.count/b.items.length;return br-ar||b.count-a.count||a.name.localeCompare(b.name,'zh-CN')});
+   const selected=subset.filter(r=>belongs(r,label)).length;
+   const breadcrumbs=['浙江省',...path].map((name,i)=>i<path.length?`<button type="button" data-source-back="${i}">${esc(name)}</button><span> / </span>`:`<span>${esc(name)}</span>`).join('');
+   const rows=entries.map((entry,i)=>{const pct=entry.items.length?entry.count/entry.items.length*100:0;
+    if(depth===3){if(!entry.count)return '';const sourceTypes=[...new Set(entry.items.filter(r=>belongs(r,label)).map(r=>r[1]))].join('、');return `<div class="metric-detail-row"><span class="metric-region-name">${esc(entry.name)}</span><span>${esc(sourceTypes)}</span><strong>${entry.count} 家</strong></div>`}
+    const middle=depth===2?`<span class="clinic-town-institutions">${[...new Set(entry.items.map(r=>r[0]))].map(esc).join('<br>')}</span>`:`<span class="metric-value-track"><i style="width:${pct}%"></i><small>${pct.toFixed(1)}%</small></span>`;
+    return `<button type="button" class="metric-detail-row${depth===2?' clinic-town-row':''}" data-source-row="${i}" aria-label="${esc(entry.name)} ${entry.count} 家，查看下级明细"><span class="metric-region-name">${esc(entry.name)}</span>${middle}<strong>${entry.count} 家</strong></button>`;
+   }).join('');
+   const detail=label==='未建设'?`；其中其他 ${subset.filter(r=>r[1]==='其他（与基本保障型尚有差距）').length} 家、无 ${subset.filter(r=>r[1]==='无').length} 家`:'';
+   dialog.innerHTML=`<header><h2><b>${esc(label)}</b><span>${level}明细</span></h2><button type="button" data-source-close aria-label="关闭">×</button></header><div class="metric-detail-content"><div class="metric-detail-meta"><nav aria-label="区域层级">${breadcrumbs}</nav></div><div class="metric-detail-section-title"><strong>${esc(path.at(-1)||'浙江省')}：${selected} 家 / 机构总数 ${subset.length} 家</strong><span>单位：家</span></div><div class="metric-detail-table"><div class="metric-detail-row metric-detail-heading"><span>${level}</span><span>${depth===3?'填报类别':depth===2?'基层医疗机构名称':'占该区域机构比例'}</span><span>${esc(label)}</span></div>${rows||'<p class="metric-detail-empty">该区域暂无此类别机构</p>'}</div><footer class="metric-detail-footer"><span>${detail.replace(/^；/,'')}</span><span>${depth===3?'按机构清单展示':`已展示 ${entries.length} 个${level}`}</span></footer></div>`;
+   dialog._clinicSourceEntries=entries;
+  }
+  dialog.addEventListener('click',e=>{if(e.target.closest('[data-source-close]'))return dialog.close();const back=e.target.closest('[data-source-back]');if(back){path.splice(Number(back.dataset.sourceBack));draw();return}const item=e.target.closest('[data-source-row]');if(item){const selected=dialog._clinicSourceEntries[Number(item.dataset.sourceRow)];if(selected){path.push(selected.name);draw()}}});
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});draw();dialog.showModal();
  };
 })();

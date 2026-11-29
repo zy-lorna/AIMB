@@ -1,8 +1,8 @@
 # 浙江省慢病一体化管理监管平台 Demo
 
-静态入口：`demo.html`。所有指标值均为模拟数据。
+静态入口：`index.html`。数据来源以页面标注为准。
 
-本地预览：`python3 -m http.server 8768`，打开 `http://127.0.0.1:8768/demo.html`。
+本地预览：`python3 -m http.server 8768`，打开 `http://127.0.0.1:8768/`。
 
 Netlify 新站点配置：连接 `zy-lorna/AIMB`，分支 `zhejiang-dashboard-demo`，Base directory 设为 `demos/zhejiang-dashboard`，Build command 留空，Publish directory 设为 `.`。`_redirects` 会让站点根路径打开 Demo。
 
