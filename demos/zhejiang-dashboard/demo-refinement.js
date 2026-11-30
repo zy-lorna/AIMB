@@ -4868,6 +4868,19 @@ render = function () {
     const x=v=>left+(v-xmin)/(xmax-xmin)*(right-left), y=v=>bottom-(v-ymin)/(ymax-ymin)*(bottom-top);
     const ticks=(a,b)=>Array.from({length:5},(_,i)=>a+(b-a)*i/4);
     const fmt=v=>`${Number(v.toFixed(1))}%`;
+    // 仅为避免标签重叠微调绘制位置；提示中保留原始数据。
+    const positions=[];
+    points.forEach(p=>{
+      const px=x(p.y),py=y(p.x), mid=x(my), side=p.y>=my?1:-1;
+      let best={px,py,score:Infinity};
+      for(const dy of [0,-18,18,-36,36,-54,54]) for(const dx of [0,22,-22,44,-44,66,-66]){
+        const cx=Math.max(side>0?mid+6:left+8,Math.min(side>0?right-8:mid-6,px+dx));
+        const ymid=y(mx), cy=Math.max(p.x>=mx?top+31:ymid+6,Math.min(p.x>=mx?ymid-6:bottom-8,py+dy));
+        const score=positions.reduce((sum,q)=>sum+Math.max(0,45-Math.abs(q.px-cx))*Math.max(0,18-Math.abs(q.py-cy)),0)+Math.abs(dx)*.2+Math.abs(dy)*.2;
+        if(score<best.score)best={px:cx,py:cy,score};
+      }
+      positions.push({p,px:best.px,py:best.py});
+    });
     const badge=(label,bx,by,anchor,green=false)=>{const width=Math.min(172,(right-left)*.31),height=38,px=anchor==='end'?bx-width:bx;return `<g><rect x="${px}" y="${by}" width="${width}" height="${height}" rx="8" fill="${green?'#005355':'#07519a'}" stroke="${green?'#00cfc3':'#168fff'}" stroke-width="2"/><text x="${px+width/2}" y="${by+height/2}" text-anchor="middle" dominant-baseline="central" class="reference-scatter-badge">${label}</text></g>`};
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
     svg.innerHTML = `<defs><marker id="scatter-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#d5ebf7"/></marker></defs>
@@ -4879,7 +4892,7 @@ render = function () {
       <text x="${x(my)}" y="${h-2}" text-anchor="middle" class="reference-scatter-axis">控制率 <tspan class="scatter-average">省均 ${my.toFixed(1)}%</tspan></text>
       <text x="${left-29}" y="${y(mx)-19}" text-anchor="middle" dominant-baseline="central" class="reference-scatter-axis"><tspan x="${left-29}" dy="0">入</tspan><tspan x="${left-29}" dy="19">径</tspan><tspan x="${left-29}" dy="19">率</tspan><tspan x="${left-29}" dy="20" class="scatter-average">省均</tspan><tspan x="${left-29}" dy="18" class="scatter-average">${mx.toFixed(1)}%</tspan></text>
       <g class="scatter-tag scatter-tag-good"><rect x="${right-42}" y="${top+6}" width="34" height="26" rx="4" fill="#00d6c9"/><text x="${right-25}" y="${top+24}" text-anchor="middle" fill="#003c3b" font-size="16">高</text></g><g class="scatter-tag scatter-tag-low"><rect x="${left+8}" y="${bottom-32}" width="34" height="26" rx="4" fill="#ff7b72"/><text x="${left+25}" y="${bottom-14}" text-anchor="middle" fill="#4c1714" font-size="16">低</text></g>
-      ${points.map(p=>{const px=x(p.y),py=y(p.x),rightSide=px>right-85,above=py>top+45, rows=JSON.stringify([p.name,['入径率',`${p.x.toFixed(2)}%`],['控制率',`${p.y.toFixed(2)}%`]]).replace(/&/g,'&amp;').replace(/"/g,'&quot;');return `<g tabindex="0" data-real-point="${esc(p.name)}" data-board-tip="${esc(p.name)}" data-tip-rows="${rows}"><circle cx="${px}" cy="${py}" r="8" fill="#d9ffff" stroke="#168fff" stroke-width="4"/><text x="${px+(rightSide?-13:13)}" y="${py+(above?-10:20)}" text-anchor="${rightSide?'end':'start'}" class="reference-scatter-city">${esc(clinicScatterUnitLabel()==='乡镇街道' ? p.name.replace(/(?:街道|镇)$/,'').slice(0,2) : p.name.replace(/市$/,''))}</text></g>`}).join('')}`;
+      ${positions.map(({p,px,py})=>{const name=clinicScatterUnitLabel()==='乡镇街道' ? p.name.replace(/(?:街道|镇)$/,'').slice(0,2) : p.name.replace(/市$/,''), rows=JSON.stringify([p.name,['入径率',`${p.x.toFixed(2)}%`],['控制率',`${p.y.toFixed(2)}%`]]).replace(/&/g,'&amp;').replace(/"/g,'&quot;');return `<g tabindex="0" data-real-point="${esc(p.name)}" data-board-tip="${esc(p.name)}" data-tip-rows="${rows}"><circle cx="${px}" cy="${py}" r="5" fill="#d9ffff" stroke="#168fff" stroke-width="2"/><text x="${px}" y="${py-12}" text-anchor="middle" class="reference-scatter-city">${esc(name)}</text></g>`}).join('')}`;
   };
   const observer = new ResizeObserver((entries,obs)=>{if(!svg.isConnected){obs.disconnect();return}draw()});
   observer.observe(svg);

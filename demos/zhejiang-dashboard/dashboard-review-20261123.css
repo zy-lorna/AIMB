@@ -64,3 +64,8 @@
 
 .dashboard-board.situation-board .prevention-total-label { display:flex; flex-direction:column; gap:4px; }
 .dashboard-board.situation-board .prevention-total-note { font:400 12px/1.2 DashboardChinese,sans-serif; color:#91adc5; white-space:nowrap; }
+
+/* 百分比紧随标签，保持两侧 12px 的列间距。 */
+.dashboard-board.situation-board .prevention-bars > div { grid-template-columns:max-content max-content minmax(0,1fr); column-gap:12px; }
+.dashboard-board.situation-board .control-achievement > .achievement-row { grid-template-columns:max-content max-content minmax(0,1fr) auto; column-gap:12px; }
+.dashboard-board.situation-board .achievement-row em small { font:400 16px DashboardNumbers,DashboardChinese,sans-serif; color:#91adc5; margin-left:6px; }

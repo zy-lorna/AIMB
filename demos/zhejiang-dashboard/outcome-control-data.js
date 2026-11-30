@@ -20,6 +20,15 @@
  const oldRenderMap=renderProvinceMap;
  renderProvinceMap=function(){oldRenderMap();if(!active())return;const i=keys.indexOf(state.mapMetric),avg=region(null,i);if(state.mapView==='2d'&&provinceChart){const s=provinceChart.getOption().series?.[0];if(s?.data){const updated=s.data.map(v=>({...v,value:fromName(v.name,null,i)})),extent=Math.max(.01,...updated.filter(v=>Number.isFinite(v.value)&&Number.isFinite(avg)).map(v=>Math.abs(v.value-avg)));provinceChart.setOption({tooltip:{formatter:p=>tip(p.name,fromName(p.name,null,i),avg,i)},series:[{data:updated.map(v=>({...v,itemStyle:{...(v.itemStyle||{}),areaColor:Number.isFinite(avg)?dashboardHeatColor(v.value,avg,extent):'#758393'},emphasis:!Number.isFinite(v.value)?{itemStyle:{areaColor:'#758393'}}:undefined}))}]});}}const benchmark=document.querySelector('#dashboardBoard .board-map .map-benchmark, #dashboardBoard .board-map .map-average');if(benchmark)benchmark.textContent=Number.isFinite(avg)?`省均值 ${avg.toFixed(2)}%`:'省均值 数据待接入'};
  const oldRender=render;
- render=function(){oldRender();if(state.page!=='dashboard'||state.dashboardView!=='outcomes')return;document.querySelectorAll('#dashboardBoard .outcome-meeting-trend').forEach((card,i)=>{const v=region(currentNode(),i),trigger=card.querySelector('[data-trend-scope="integrated"]'),b=trigger?.querySelector('b'),difference=card.querySelector('.trend-difference'),all=parseFloat(card.querySelector('[data-trend-scope="all"] b')?.textContent);if(trigger)trigger.dataset.realDetail=['bloodPressure','bloodGlucose','hba1cTarget','bloodLipids'][i];if(b)b.innerHTML=Number.isFinite(v)?`${v.toFixed(2)}<small>%</small>`:'数据待接入';if(difference)difference.textContent=Number.isFinite(v)&&Number.isFinite(all)?`${v>=all?'领先':'落后'} ${Math.abs(v-all).toFixed(2)}PP`:'数据待接入';const svg=card.querySelector('svg'),line=svg?.querySelectorAll('polyline')[1],dots=svg?.querySelectorAll('circle[fill="#087dff"]');if(line&&dots){if(Number.isFinite(v)){const points=line.getAttribute('points').trim().split(/\s+/);points[points.length-1]=`510,${172-v*1.35}`;line.setAttribute('points',points.join(' '));const dot=dots[dots.length-1];if(dot){dot.setAttribute('cy',172-v*1.35);const title=dot.querySelector('title');if(title)title.textContent=`当前一体化管理 ${v.toFixed(2)}%`}}else{line.style.display='none';dots.forEach(d=>d.style.display='none')}}});};
+ render=function(){oldRender();if(state.page!=='dashboard'||state.dashboardView!=='outcomes')return;
+  const period=document.querySelector('#dashboardBoard .outcome-trends-panel .trend-period');if(period)period.innerHTML='<i>｜</i>季度趋势（模拟）';
+  document.querySelectorAll('#dashboardBoard .outcome-meeting-trend').forEach((card,i)=>{
+   const v=region(currentNode(),i),trigger=card.querySelector('[data-trend-scope="integrated"]'),b=trigger?.querySelector('b'),difference=card.querySelector('.trend-difference');
+   if(trigger)trigger.dataset.realDetail=['bloodPressure','bloodGlucose','hba1cTarget','bloodLipids'][i];
+   if(b)b.innerHTML=Number.isFinite(v)?`${v.toFixed(2)}<small>%</small>`:'数据待接入';
+   if(difference)difference.textContent='对比待核验';
+   const label=card.querySelector('[data-trend-scope="all"] .trend-scope-label');if(label)label.textContent='全口径（模拟）';
+  });
+ };
  if (!window.dashboardBootstrapping) render();
 })();

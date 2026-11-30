@@ -17,14 +17,14 @@
     const filing = board.querySelector('.reference-filing-panel');
     if (filing) {
       filing.classList.add('prevention-panel');
-      filing.innerHTML = `<h2>综合防控情况</h2><div class="prevention-visual"><div class="prevention-total"><div class="prevention-total-label"><span>综合防控率</span><div class="prevention-total-note">知晓 × 治疗 × 控制</div></div><strong aria-label="33.6%">${[...'33.6'].map(c=>`<i class="${c==='.'?'metric-decimal':'metric-digit'}">${c}</i>`).join('')}<small>%</small></strong></div><div class="prevention-bars">${[['知晓率',80],['治疗率',70],['控制率',60]].map(([label,pct],i)=>`<div><span>${label}</span><i><b style="width:${pct}%;--fill:${['#075ac5','#087df2','#00b8ed'][i]}"></b></i><strong>${pct.toFixed(1)}<small>%</small></strong></div>`).join('')}</div></div>`;
+      filing.innerHTML = `<h2>综合防控情况</h2><div class="prevention-visual"><div class="prevention-total"><div class="prevention-total-label"><span>综合防控率</span><div class="prevention-total-note">知晓 × 治疗 × 控制</div></div><strong aria-label="33.6%">${[...'33.6'].map(c=>`<i class="${c==='.'?'metric-decimal':'metric-digit'}">${c}</i>`).join('')}<small>%</small></strong></div><div class="prevention-bars">${[['知晓率',80],['治疗率',70],['控制率',60]].map(([label,pct],i)=>`<div><span>${label}</span><strong>${pct.toFixed(1)}<small>%</small></strong><i><b style="width:${pct}%;--fill:${['#075ac5','#087df2','#00b8ed'][i]}"></b></i></div>`).join('')}</div></div>`;
     }
     const cards = board.querySelector('.reference-control-cards');
     if (cards) {
       cards.parentElement.querySelector('h2').textContent = '控制情况';
       const total = populationData().managed;
       cards.classList.add('control-achievement');
-      cards.innerHTML = [30,20,10].map((pct,i)=>`<div class="achievement-row"><span>${i+1}项达标</span><i><b style="width:${pct}%;--fill:${['#00b8ed','#087df2','#075ac5'][i]}"></b></i><strong>${(total*pct/100).toFixed(1)}<small>万人</small></strong><em>${pct.toFixed(1)}%</em></div>`).join('') + '<p class="achievement-note">专档患者中血压、糖化、血脂达标情况。</p>';
+      cards.innerHTML = [30,20,10].map((pct,i)=>`<div class="achievement-row"><span>${i+1}项达标</span><em>${pct.toFixed(1)}<small>%</small></em><i><b style="width:${pct}%;--fill:${['#00b8ed','#087df2','#075ac5'][i]}"></b></i><strong>${(total*pct/100).toFixed(1)}<small>万人</small></strong></div>`).join('') + '<p class="achievement-note">专档患者中血压、糖化、血脂达标情况。</p>';
     }
   };
   const previousDetail = showMetricDetail;
