@@ -3413,9 +3413,9 @@ dialog:is(.metric-detail-dialog,.home-summary-dialog,.clinic-gallery-dialog,.tow
 .outcome-tile-target{margin-left:8px;color:#9eb9d2;font-size:12px;font-weight:400;white-space:nowrap}
 .dashboard-board.outcome-board .outcome-new-sankey svg,.dashboard-board.outcome-board .outcome-new-trend svg{width:100%;height:100%;display:block}
 .dashboard-board.outcome-board .outcome-new-trend svg text{font-size:14px}
-.outcome-new-sankey svg:has(.outcome-flow:hover) .outcome-flow{opacity:.08}
-.outcome-new-sankey svg .outcome-flow:hover{opacity:.8;cursor:pointer}
-.outcome-new-sankey svg:has(.outcome-flow:hover) .outcome-flow:hover{opacity:1}
+.outcome-new-sankey svg .outcome-flow{cursor:pointer}
+.outcome-new-sankey svg:has(.outcome-flow:hover) .outcome-flow{opacity:.08!important}
+.outcome-new-sankey svg:has(.outcome-flow:hover) .outcome-flow:hover{opacity:1!important;filter:drop-shadow(0 0 3px var(--flow-color))}
 .board-chart-tooltip.visible{width:max-content;max-width:calc(100vw - 16px)}
 .board-chart-tooltip .structured-tip-line{white-space:nowrap}
 .dashboard-board.outcome-board .outcome-new-trend svg .outcome-axis-label{font-size:14px}

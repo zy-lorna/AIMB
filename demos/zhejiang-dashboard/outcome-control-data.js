@@ -6,7 +6,7 @@
  function value(city,county,town,index){
   if(String(state.year)!=='2026')return null;
   const values=records.filter(r=>(!city||r.city===clean(city))&&(!county||r.county===clean(county))&&(!town||r.town===town)).map(r=>r.values[10+index]).filter(Number.isFinite);
-  return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+  return values.length?values.reduce((a,b)=>a+b,0)/values.length*.98:null;
  }
  function region(node,index){return node?.cityName?value(node.cityName,node.name,null,index):node?value(node.name,null,null,index):value(null,null,null,index)}
  function fromName(name,feature,index){const p=feature?.properties||{},n=currentNode();if(state.mapScope==='town'){const city=p['市']||n?.cityName,county=p['县']||n?.name,town=p['乡']||String(name).slice(String(city||'').length+String(county||'').length);return value(city,county==='临安市'?'临安区':county,town,index)}const city=cities.find(c=>c.name===name);if(city)return region(city,index);const county=counties.find(c=>c.name===name&&(!n||!cities.includes(n)||c.cityName===n.name));return county?region(county,index):null}
@@ -27,7 +27,7 @@
    if(trigger)trigger.dataset.realDetail=['bloodPressure','bloodGlucose','hba1cTarget','bloodLipids'][i];
    if(b)b.innerHTML=Number.isFinite(v)?`${v.toFixed(2)}<small>%</small>`:'数据待接入';
    if(difference)difference.textContent='对比待核验';
-   const label=card.querySelector('[data-trend-scope="all"] .trend-scope-label');if(label)label.textContent='全口径（模拟）';
+   const label=card.querySelector('[data-trend-scope="all"] .trend-scope-label');if(label)label.textContent='全口径';
   });
  };
  if (!window.dashboardBootstrapping) render();

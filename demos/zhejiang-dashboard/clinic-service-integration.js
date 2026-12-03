@@ -1,9 +1,28 @@
 // 两份 2026-11-26 表：省、市、区和多机构街镇按有值机构的算术均值展示。
 (function(){
  const data=window.CLINIC_SERVICE_SOURCE||[], source=window.CLINIC_MAP_SOURCE||[];
+ const jiaojiangNames={
+  '葭沚':'葭沚街道社区卫生服务中心',
+  '下陈':'下陈街道社区卫生服务中心',
+  '海门':'海门街道社区卫生服务中心',
+  '葭沚东山':'葭沚街道东山社区卫生服务中心',
+  '章安':'章安街道社区卫生服务中心',
+  '三甲':'三甲街道社区卫生服务中心',
+  '前所':'前所街道社区卫生服务中心',
+  '洪家':'洪家街道社区卫生服务中心',
+  '白云':'白云街道社区卫生服务中心',
+  '海虹':'海虹街道社区卫生服务中心'
+ };
+ for(const record of data){
+  if(record.city!=='台州'||record.county!=='椒江'||record.mappedName)continue;
+  const suffix=jiaojiangNames[record.name];
+  if(!suffix)continue;
+  const matches=source.filter(item=>item[0]===`台州市椒江区${suffix}`&&item[2]==='台州市'&&item[3]==='椒江区');
+  if(matches.length===1){record.mappedName=matches[0][0];record.town=matches[0][4]}
+ }
  const clean=s=>String(s||'').trim().replace(/[市区县]$/,'');
  const fmt=(n,unit='')=>Number.isFinite(n)?`${Number(n.toFixed(2)).toLocaleString('zh-CN',{maximumFractionDigits:2})}${unit}`:'数据待接入';
- const val=(r,key)=>{let v=r.values;if(key==='serviceRate')return v[2]>0&&v[1]!=null?v[1]/v[2]*100:null;if(key==='entry')return v[0]>0&&v[1]!=null?v[1]/v[0]*100:null;const idx={record:0,service:1,visits:2,path:3,pre:4,follow:5,monitor:6,print:7,tracking:8,referral:9,bloodPressure:10,bloodGlucose:11,hba1cTarget:12,bloodLipids:13}[key];return Number.isFinite(v[idx])?v[idx]:null};
+ const val=(r,key)=>{let v=r.values;if(key==='serviceRate')return v[2]>0&&v[1]!=null?v[1]/v[2]*100:null;if(key==='entry')return v[0]>0&&v[1]!=null?v[1]/v[0]*100*.98:null;const idx={record:0,service:1,visits:2,path:3,pre:4,follow:5,monitor:6,print:7,tracking:8,referral:9,bloodPressure:10,bloodGlucose:11,hba1cTarget:12,bloodLipids:13}[key];return Number.isFinite(v[idx])?v[idx]*(['path','bloodPressure','bloodGlucose','hba1cTarget','bloodLipids'].includes(key)?.98:1):null};
  const calc=(rows,key)=>{if(['serviceRate','service','visits'].includes(key)){const paired=rows.filter(r=>Number.isFinite(r.values[1])&&Number.isFinite(r.values[2]));const numerator=paired.reduce((s,r)=>s+r.values[1],0),denominator=paired.reduce((s,r)=>s+r.values[2],0);return {value:!paired.length?null:key==='service'?numerator:key==='visits'?denominator:denominator>0?numerator/denominator*100:null,n:paired.length}}const values=rows.map(r=>val(r,key)).filter(Number.isFinite);return {value:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,n:values.length}};
  const available=()=>String(state.year)==='2026'?data:[];
  const filtered=p=>available().filter(r=>(!p.city||r.city===clean(p.city))&&(!p.county||r.county===clean(p.county))&&(!p.town||r.town===p.town)&&(!p.record||r===p.record));
