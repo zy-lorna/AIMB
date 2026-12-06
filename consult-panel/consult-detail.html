@@ -2101,10 +2101,27 @@ if(consultEmbedded){
   function consultRecord(patient){
     const id='CONSULT-'+patient.id;
     let record=findRecord(id);
+    const backendSignature=patient.backendRecord?JSON.stringify({status:patient.backendRecord.status,category:patient.backendRecord.category,notify:patient.backendRecord.notify,followDue:patient.backendRecord.followDue,closedDate:patient.backendRecord.closedDate,groups:patient.backendRecord.groups,items:patient.backendRecord.items,history:patient.backendRecord.history,reviewVisits:patient.backendRecord.reviewVisits,referral:patient.backendRecord.referral}):null;
+    if(record&&backendSignature){
+      const cachedPlans=record.groups.map(group=>({id:group.id,date:group.date,items:group.items,customName:group.customName,needsAssistant:group.needsAssistant}));
+      const backendPlans=(patient.backendRecord.groups||[]).map(group=>({id:group.id,date:group.date,items:group.items,customName:group.customName,needsAssistant:group.needsAssistant}));
+      const backendChanged=record._consultBackendSignature
+        ?record._consultBackendSignature!==backendSignature
+        :JSON.stringify(cachedPlans)!==JSON.stringify(backendPlans);
+      if(backendChanged){
+        db.records=db.records.filter(entry=>entry.id!==id);
+        db.recalls=db.recalls.filter(entry=>entry.recordId!==id);
+        record=null;
+      }else if(!record._consultBackendSignature){
+        record._consultBackendSignature=backendSignature;
+        persist();
+      }
+    }
     if(record)return record;
     if(patient.backendRecord){
       record=structuredClone(patient.backendRecord);
       record.id=id;
+      record._consultBackendSignature=backendSignature;
       record.status=patient.status;
       record.category=patient.category;
       record.followDue=patient.followDue||record.followDue;
@@ -2192,5 +2209,6 @@ saveFollow=function(){
   return saveFollowBeforeClosureCheck();
 };
 </script>
+<script src="../custom-review.js"></script>
 </body>
 </html>
