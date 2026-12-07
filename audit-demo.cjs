@@ -3,7 +3,7 @@ const vm = require('vm');
 
 const html = fs.readFileSync(require('path').join(__dirname, 'index.html'), 'utf8');
 const script = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)][0][1]
-  .replace(/\nrender\(\);\s*$/, '\nglobalThis.audit = {db, TODAY, addDays, reviewPlanProgress, linkedReviewOrder, examTagState};');
+  .replace(/\}else render\(\);\s*$/, '}else globalThis.audit = {db, TODAY, addDays, reviewPlanProgress, linkedReviewOrder, examTagState};');
 const storage = new Map();
 const context = {
   document: {addEventListener() {}},

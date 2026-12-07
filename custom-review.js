@@ -3,7 +3,7 @@
   'use strict';
 
   const style = document.createElement('style');
-  style.textContent = `.custom-review-field{margin-top:12px}.custom-review-field input{width:100%;max-width:440px}.custom-review-tag{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #a5b7c8;border-radius:3px;color:#52697e;font-size:11px;font-weight:400;vertical-align:middle}.custom-review-empty{padding:14px;color:#647489;background:#f5f8fb;border:1px dashed #cbd7e2;border-radius:3px}`;
+  style.textContent = `.custom-review-field{margin-top:12px}.custom-review-field input{width:100%;max-width:440px}.custom-review-tag{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #a5b7c8;border-radius:3px;color:#52697e;font-size:11px;font-weight:400;vertical-align:middle}.custom-review-result .review-compare-pair{display:block}.custom-review-result .review-compare-column{width:100%;height:auto;max-height:250px}`;
   document.head.append(style);
 
   const originalEditor = reviewEditor;
@@ -97,11 +97,95 @@
     container.querySelectorAll('.review-compare-group').forEach(element => {
       const group = record.groups.find(entry => entry.id === element.dataset.compareGroup);
       if (!group?.items.some(id => record.items.find(item => item.id === id)?.custom)) return;
-      const original = element.querySelector('.review-compare-column');
-      if (original) original.innerHTML = '<h4>自定义复查项目</h4><div class="custom-review-empty">本项目由医生添加，无本次体检报告原指标。请核对右侧实际检验检查记录后确认关联。</div>';
+      element.querySelector('.review-compare-column')?.remove();
+      const textNames = new Set(orderRows.filter(row => row.resultKind === '文本').map(row => row.name));
+      element.querySelectorAll('.review-compare-column .review-compare-select').forEach(button => {
+        if (textNames.has(button.querySelector('strong')?.textContent)) button.querySelector('small')?.replaceWith(document.createTextNode('文本结论'));
+      });
     });
     return container.innerHTML;
   };
+
+  const originalOpenReviewItemModal = openReviewItemModal;
+  openReviewItemModal = function (recordId, groupId, itemId) {
+    originalOpenReviewItemModal(recordId, groupId, itemId);
+    const record = findRecord(recordId);
+    const group = record?.groups.find(entry => entry.id === groupId);
+    if (group?.items.some(id => record.items.find(item => item.id === id)?.custom)) {
+      const modal = document.querySelector('#modal-layer');
+      modal?.classList.add('custom-review-result');
+      modal?.querySelectorAll('.result-order').forEach(order => {
+        order.querySelector('.preview-button')?.remove();
+      });
+      modal?.addEventListener('change', event => {
+        if (event.target.matches('.order-targets input')) modal.querySelector('#form-error')?.replaceChildren();
+      });
+    }
+    const textNames = new Set((record?.reviewVisits || []).flatMap(visit => visit.items.filter(row => row.resultKind === '文本').map(row => row.name)));
+    document.querySelectorAll('#modal-layer .result-indicator').forEach(element => {
+      if (textNames.has(element.textContent.split('：')[0])) element.querySelector('em')?.remove();
+    });
+  };
+
+  const customReviewExamples = window.PostExamCustomReviewExamples.cases;
+
+  function addCustomReviewExamples() {
+    const examples = seed().records;
+    let added = false;
+    const seen = new Set();
+    db.records = db.records.filter(record => {
+      if (!record.id.startsWith('CUSTOM-')) return true;
+      if (seen.has(record.id)) {
+        added = true;
+        return false;
+      }
+      seen.add(record.id);
+      return true;
+    });
+    customReviewExamples.forEach(example => {
+      let record = db.records.find(entry => entry.id === example.id);
+      const itemId = `${example.id}-ITEM`;
+      const groupId = `${example.id}-PLAN`;
+      const visitId = `${example.id}-RESULT`;
+      if (!record) {
+        record = window.PostExamCustomReviewExamples.createRecord(examples[example.index], example);
+        db.records.push(record);
+        added = true;
+      }
+      const visits = record.reviewVisits || [];
+      record.reviewVisits = visits.filter(visit => !/^(V34|V44)-/.test(visit.id));
+      if (record.reviewVisits.length !== visits.length) added = true;
+      const existingResult = record.reviewVisits.find(visit => visit.id === visitId)?.items.find(item => item.itemId === itemId);
+      if (existingResult && example.resultKind && existingResult.resultKind !== example.resultKind) {
+        existingResult.resultKind = example.resultKind;
+        added = true;
+      }
+      if (example.resultDate && record.groups.some(group => group.id === groupId) && !record.reviewVisits?.some(visit => visit.id === visitId)) {
+        const result = { itemId, name: example.resultName || example.project, group: example.project, value: example.value, unit: example.unit, reference: example.reference, abnormal: example.resultKind !== '文本' && example.id !== 'CUSTOM-TSH', resultKind: example.resultKind || '指标' };
+        record.reviewVisits ??= [];
+        record.reviewVisits.push({ id: visitId, date: `${example.resultDate} 09:20:00`, diagnosis: '门诊复查；演示检验结果，待医生结合实际报告判断。', items: [result] });
+        const group = record.groups.find(entry => entry.id === groupId);
+        if (example.linked && !Object.keys(group.reviewOrderDecisions || {}).length) {
+          group.reviewDecisions ??= {};
+          group.reviewOrderDecisions ??= {};
+          group.reviewDecisions[`${visitId}|${itemId}`] = { decision: 'accepted', doctor: record.doctor, at: `${example.resultDate} 11:00`, reason: '' };
+          group.reviewOrderDecisions[`${visitId}|${example.project}`] = { decision: 'accepted', doctor: record.doctor, at: `${example.resultDate} 11:00`, reason: '' };
+        }
+        added = true;
+      }
+    });
+    if (added) persist();
+  }
+
+  if (STORAGE === 'post-exam-v30-working-copy-20261026-v2') {
+    addCustomReviewExamples();
+    document.addEventListener('click', event => {
+      if (event.target.closest?.('[data-action="reset-data"]')) {
+        addCustomReviewExamples();
+        render();
+      }
+    });
+  }
 
   if (typeof consultEmbedded !== 'undefined' && consultEmbedded) {
     window.addEventListener('message', event => {
