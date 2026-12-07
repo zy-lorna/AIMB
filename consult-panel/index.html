@@ -35,7 +35,6 @@
 @media(max-width:900px){.shell.expanded{display:block}.shell.expanded .rail{display:none}#drawer-root{height:100%}.drawer{width:100%}.form{grid-template-columns:1fr}.drawer-body{padding:18px}.drawer-head,.drawer-summary,.drawer-actions{padding-left:18px;padding-right:18px}.profile-content{grid-template-columns:1fr}.profile-nav{gap:10px;padding:0 12px}.profile-nav .profile-tab{font-size:12px}.shell.zoomed{zoom:1}}
 .shell{min-height:0;height:calc(100dvh - 32px);position:relative}.shell.maximized{height:calc(100dvh - 12px)}.rail,.rail-body{min-height:0}.rail-body{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}#drawer-root{overflow:hidden}.backend-detail-frame{display:block;width:100%;height:100%;border:0;background:#fff}
 .shell.processing #drawer-root{position:absolute;inset:0;z-index:8;overflow:visible}.shell.processing .backend-detail-frame{background:transparent}
-.review-source-tag{display:inline-block;margin-left:5px;padding:1px 5px;border:1px solid #70a98a;border-radius:2px;background:#f0faf4;color:#28734b;font-size:11px;font-weight:400;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -123,8 +122,7 @@ function reviewReminder(p){
   if(!pending.length)return '';
   const first=pending[0];
   const names=[...new Map(pending.map(plan=>[plan.item,plan])).values()].map(plan=>{
-    const custom=plan.projectSource==='自定义项目'||plan.item.endsWith('（自定义）');
-    return esc(custom?plan.item.replace(/（自定义）$/,''):plan.item)+(custom?'<span class="review-source-tag">自定义</span>':'');
+    return esc(plan.item.replace(/（自定义）$/,''));
   }).join('、');
   const noticeCount=pending.filter(plan=>plan.notice==='未通知').length;
   return '<button type="button" class="tip review-tip" data-action="review-reminder" data-plan="'+esc(first.id)+'"><span class="tip-icon '+(first.date<TODAY?'warn':'')+'">复</span><span><strong>'+pending.length+'项待复查：'+names+'</strong><span class="tip-sub">最早应复查 '+esc(first.date)+(noticeCount?' · '+noticeCount+'项待医助通知':'')+'</span></span><span class="arrow">›</span></button>';
