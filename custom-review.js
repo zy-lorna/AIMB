@@ -3,7 +3,7 @@
   'use strict';
 
   const style = document.createElement('style');
-  style.textContent = `.custom-review-field{margin-top:12px}.custom-review-field input{width:100%;max-width:440px}.custom-review-tag{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #a5b7c8;border-radius:3px;color:#52697e;font-size:11px;font-weight:400;vertical-align:middle}.custom-review-result .review-compare-pair{display:block}.custom-review-result .review-compare-column{width:100%;height:auto;max-height:250px}`;
+  style.textContent = `.custom-review-field{margin-top:12px}.custom-review-field input{width:100%;max-width:440px}.custom-review-tag{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #a5b7c8;border-radius:3px;color:#52697e;font-size:11px;font-weight:400;vertical-align:middle}.custom-review-result .review-compare-pair{display:block}.custom-review-result .review-compare-column{width:100%;height:auto;max-height:250px}.auto-review-results{border-top:1px solid #e5ebf2;margin-top:10px;padding-top:9px}.auto-review-results>strong{display:block;color:#34465e;font-size:12px;margin-bottom:5px}.auto-review-result{border-bottom:1px solid #edf1f5;padding:7px 0}.auto-review-result:last-of-type{border-bottom:0}.auto-review-result summary{cursor:pointer;color:#34465e;font-size:12px;line-height:1.5}.auto-review-result summary small{color:#718198;margin-left:8px}.auto-review-indicators{padding:7px 0 2px 17px}.auto-review-indicators div{display:grid;grid-template-columns:minmax(100px,1fr) minmax(80px,1fr) minmax(100px,1fr);gap:8px;padding:5px 0;color:#53677f;font-size:12px}.auto-review-indicators .is-abnormal{color:#c93640}.auto-review-pick{display:flex;align-items:center;gap:7px;font-size:12px;color:#34465e;min-width:0}.auto-review-pick input{min-height:0;accent-color:#1989ff}.auto-review-confirm{margin-top:10px}.auto-review-confirm .primary{height:28px;min-height:28px;padding:0 10px}.auto-review-empty{font-size:12px;color:#8290a3;padding:5px 0}@media(max-width:650px){.auto-review-indicators div{grid-template-columns:1fr 1fr}.auto-review-indicators div span:first-child{grid-column:1/-1}}`;
   document.head.append(style);
 
   const originalEditor = reviewEditor;
@@ -126,6 +126,82 @@
       if (textNames.has(element.textContent.split('：')[0])) element.querySelector('em')?.remove();
     });
   };
+
+  const matching = window.PostExamReviewMatching;
+  confirmedReviewItems = function (record, group) {
+    return matching.confirmed(record, group).length ? new Set(group.items) : new Set();
+  };
+  reviewPlanProgress = function (record, group) {
+    if (group.cancelled) return { label: '已取消', kind: 'neutral' };
+    return matching.confirmed(record, group).length
+      ? { label: '已复查', kind: 'closed' }
+      : { label: '待复查', kind: 'tracking' };
+  };
+  actualReviewDates = function (record, group) {
+    return [...new Set(matching.confirmed(record, group).map(order => order.date.slice(0, 10)))].sort();
+  };
+
+  function resultRows(record, group) {
+    const custom = matching.isCustom(record, group);
+    const orders = custom ? matching.orders(record, group) : matching.matches(record, group);
+    const confirmed = new Set(matching.confirmed(record, group).map(order => order.key));
+    if (!orders.length) return `<div class="auto-review-empty">${custom ? '计划日期前后30天内暂无可确认的检验检查结果' : '计划日期前后30天内暂无同名项目或指标结果'}</div>`;
+    return orders.map(order => {
+      const checked = confirmed.has(order.key);
+      const title = `${order.date.slice(0, 10)} · ${order.name}`;
+      const indicators = `<div class="auto-review-indicators">${order.rows.map(row => `<div><span>${escapeHTML(row.name)}</span><span class="${row.abnormal ? 'is-abnormal' : ''}">${escapeHTML(row.value || '—')} ${escapeHTML(row.unit || '')}</span><span>正常范围：${escapeHTML(row.reference || '—')}</span></div>`).join('')}</div>`;
+      const detail = `<details class="auto-review-result"><summary>${escapeHTML(title)}<small>${order.rows.length}项指标${checked && custom ? ' · 已确认' : ''}</small></summary>${indicators}</details>`;
+      return custom && !group.cancelled && !confirmed.size && record.status !== 'closed'
+        ? `<div class="auto-review-pick"><input type="radio" name="custom-result-${escapeHTML(group.id)}" value="${escapeHTML(order.key)}" aria-label="选择${escapeHTML(title)}">${detail}</div>`
+        : detail;
+    }).join('');
+  }
+
+  reviewPlansMarkupV38 = function (record) {
+    const groups = record.groups.filter(group => group.items?.length)
+      .sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || ''));
+    if (!groups.length) return '<div class="empty">未设置异常复查计划</div>';
+    const byDate = new Map();
+    groups.forEach(group => {
+      const date = group.date || '日期未设置';
+      if (!byDate.has(date)) byDate.set(date, []);
+      byDate.get(date).push(group);
+    });
+    return `<div class="review-timeline drawer-timeline plan-timeline">${[...byDate].map(([date, dateGroups]) =>
+      `<article class="plan-event drawer-timeline-item"><time>${escapeHTML(date)} 应复查</time>${dateGroups.map(group => {
+        const progress = reviewPlanProgress(record, group);
+        const custom = matching.isCustom(record, group);
+        const results = custom ? matching.orders(record, group) : matching.matches(record, group);
+        const canConfirm = custom && !group.cancelled && progress.label !== '已复查' && record.status !== 'closed' && results.length;
+        const actualDates = actualReviewDates(record, group);
+        return `<div class="plan-card ${group.cancelled ? 'is-cancelled' : progress.label === '已复查' ? 'is-complete' : ''}" data-confirm-group="${escapeHTML(group.id)}"><div class="plan-card-head"><div><div class="plan-card-title"><strong>${escapeHTML(reviewOrderName(record, group))}</strong></div><div class="plan-card-meta"><span>设置环节：${escapeHTML(group.source || '告知时设置')}</span><span>创建日期：${escapeHTML(group.createdAt || '—')}</span>${actualDates.length ? `<span>实际复查日期：${escapeHTML(actualDates.join('、'))}</span>` : ''}<span>通知状态：${escapeHTML(reviewNotificationStatus(record, group))}</span></div></div><div class="plan-card-actions">${reviewProgressBadge(progress)}${!group.cancelled && progress.label !== '已复查' ? `<button type="button" class="review-cancel-button" data-action="review-cancel" data-id="${record.id}" data-group="${escapeHTML(group.id)}">取消任务</button>` : ''}</div></div><div class="auto-review-results"><strong>${custom ? '检验检查结果 · 请选择记录确认' : `匹配到的检验检查结果（${results.length}）`}</strong>${resultRows(record, group)}${canConfirm ? `<div class="auto-review-confirm"><button type="button" class="primary" data-action="custom-review-confirm" data-id="${record.id}" data-group="${escapeHTML(group.id)}">确认复查</button></div>` : ''}</div>${group.cancelled ? `<div class="plan-cancel-meta">取消时间：${escapeHTML(group.cancelledAt || '历史记录未载明')}　操作人：${escapeHTML(group.cancelledBy || '历史记录未载明')}${group.cancelReason ? `　取消原因：${escapeHTML(group.cancelReason)}` : ''}</div>` : ''}</div>`;
+      }).join('')}</article>`).join('')}</div>`;
+  };
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('[data-action="custom-review-confirm"]');
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const record = findRecord(button.dataset.id);
+    const group = record?.groups.find(entry => entry.id === button.dataset.group);
+    if (!group || group.cancelled || record.status === 'closed' || !matching.isCustom(record, group)) return;
+    const card = button.closest('[data-confirm-group]');
+    const key = card?.querySelector('input[name^="custom-result-"]:checked')?.value;
+    const order = matching.orders(record, group).find(entry => entry.key === key);
+    if (!order) return toast('请先选择一条检验检查结果');
+    const at = TODAY + ' ' + new Date().toTimeString().slice(0, 5);
+    group.reviewOrderDecisions ??= {};
+    Object.entries(group.reviewOrderDecisions).forEach(([savedKey, value]) => {
+      if (value.decision === 'accepted') delete group.reviewOrderDecisions[savedKey];
+    });
+    group.reviewOrderDecisions[key] = { decision: 'accepted', doctor: record.doctor || '金医生', at, manual: true };
+    log(record, `确认自定义复查结果：${reviewOrderName(record, group)}，关联${order.name}（${order.date.slice(0, 10)}）`);
+    persist();
+    detailDrawer();
+    render();
+    toast('复查结果已确认');
+  }, true);
 
   const customReviewExamples = window.PostExamCustomReviewExamples.cases;
 
@@ -271,4 +347,6 @@
       }
     };
   }
+
+  if (typeof consultEmbedded === 'undefined' || !consultEmbedded) render();
 })();

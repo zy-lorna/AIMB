@@ -1221,7 +1221,7 @@ function reviewPlansMarkupV38(record){
   return `<div class="review-timeline drawer-timeline plan-timeline">${[...byDate].map(([date,dateGroups])=>`<article class="plan-event drawer-timeline-item"><time>${escapeHTML(date)} 应复查</time>${dateGroups.map(group=>{
     const progress=reviewPlanProgress(record,group),confirmed=confirmedReviewItems(record,group);
     const actualDates=actualReviewDates(record,group);
-    return `<div class="plan-card ${group.cancelled?'is-cancelled':confirmed.size===group.items.length?'is-complete':''}" data-confirm-group="${escapeHTML(group.id)}"><div class="plan-card-head"><div><div class="plan-card-title"><strong>${escapeHTML(reviewOrderName(record,group))}</strong></div><div class="plan-card-meta"><span>设置环节：${escapeHTML(group.source||'告知时设置')}</span><span>创建日期：${escapeHTML(group.createdAt||'—')}</span>${progress.label==='已复查'?`<span>实际复查日期：${escapeHTML(actualDates.join('、')||'—')}</span>`:''}<span>通知状态：${escapeHTML(reviewNotificationStatus(record,group))}</span></div></div><div class="plan-card-actions">${reviewProgressBadge(progress)}${!group.cancelled?`<button type="button" class="primary" data-action="review-item-detail" data-id="${record.id}" data-group="${escapeHTML(group.id)}" data-item="${escapeHTML(group.items[0])}">${progress.label==='已复查'?'指标匹配':'匹配项目'}</button>`:''}${!group.cancelled&&progress.label!=='已复查'?`<button type="button" class="review-cancel-button" data-action="review-cancel" data-id="${record.id}" data-group="${escapeHTML(group.id)}">取消任务</button>`:''}</div></div>${confirmedIndicatorMarkup(record,group)}${group.cancelled?`<div class="plan-cancel-meta">取消时间：${escapeHTML(group.cancelledAt||'历史记录未载明')}　操作人：${escapeHTML(group.cancelledBy||'历史记录未载明')}${group.cancelReason?`　取消原因：${escapeHTML(group.cancelReason)}`:''}</div>`:''}</div>`;
+    return `<div class="plan-card ${group.cancelled?'is-cancelled':confirmed.size===group.items.length?'is-complete':''}" data-confirm-group="${escapeHTML(group.id)}"><div class="plan-card-head"><div><div class="plan-card-title"><strong>${escapeHTML(reviewOrderName(record,group))}</strong></div><div class="plan-card-meta"><span>设置环节：${escapeHTML(group.source||'告知时设置')}</span><span>创建日期：${escapeHTML(group.createdAt||'—')}</span>${progress.label==='已复查'?`<span>实际复查日期：${escapeHTML(actualDates.join('、')||'—')}</span>`:''}<span>通知状态：${escapeHTML(reviewNotificationStatus(record,group))}</span></div></div><div class="plan-card-actions">${reviewProgressBadge(progress)}${!group.cancelled&&progress.label!=='已复查'?`<button type="button" class="review-cancel-button" data-action="review-cancel" data-id="${record.id}" data-group="${escapeHTML(group.id)}">取消任务</button>`:''}</div></div>${confirmedIndicatorMarkup(record,group)}${group.cancelled?`<div class="plan-cancel-meta">取消时间：${escapeHTML(group.cancelledAt||'历史记录未载明')}　操作人：${escapeHTML(group.cancelledBy||'历史记录未载明')}${group.cancelReason?`　取消原因：${escapeHTML(group.cancelReason)}`:''}</div>`:''}</div>`;
   }).join('')}</article>`).join('')}</div>`;
 }
 function confirmedIndicatorMarkup(record,group){
@@ -2159,6 +2159,7 @@ saveFollow=function(){
 };
 </script>
 <script src="custom-review-examples.js"></script>
+<script src="review-matching.js"></script>
 <script src="custom-review.js"></script>
 </body>
 </html>
